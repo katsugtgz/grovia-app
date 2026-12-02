@@ -18,12 +18,14 @@ test('keeps the demo payroll roster and hours stable when People is reordered or
   const updated = renderPayroll([invite, ...SEED_PEOPLE.slice(1).reverse(), first]);
   expect(updated).toBe(baseline);
   expect(updated).toContain('id="pay-hours">144.0<');
+  expect(updated).toContain('<span class="roster__count">6 people</span>');
   expect(updated).not.toContain(excluded.name);
 });
 
 test('shows available demo payroll people and preserves their original hours', () => {
   const html = renderPayroll([second]);
   expect(html).toContain(second.name);
+  expect(html).toContain('<span class="roster__count">1 person</span>');
   expect(html).toContain('aria-selected="true"');
   expect(html).toContain('id="pay-hours">163.5<');
 });

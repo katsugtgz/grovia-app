@@ -162,7 +162,7 @@ export function NotificationTray({
                 <b>{name}</b> {action}
                 <small>{time}</small>
               </p>
-              {isUnread && <span className="tray__dot" aria-label="Unread" />}
+              {isUnread && <span className="tray__dot" role="img" aria-label="Unread" />}
             </li>
           );
         })}

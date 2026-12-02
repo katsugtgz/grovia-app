@@ -369,7 +369,12 @@ export function CalendarCard({ people = EMPTY_PEOPLE }: CalendarCardProps) {
       </div>
 
       {/* Compact mobile week agenda — prevents mid-word horizontal clipping on narrow screens */}
-      <div className="cal-agenda" aria-label={`Week of ${activeWeek.title}`}>
+      <div
+        className="cal-agenda"
+        role="region"
+        aria-live="polite"
+        aria-label={`Week of ${activeWeek.title}`}
+      >
         <ul className="cal-agenda__days">
           {activeWeek.days.map((dayNum, dIdx) => (
             <li

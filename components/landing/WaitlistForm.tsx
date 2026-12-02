@@ -170,12 +170,6 @@ export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }:
       </article>
 
       <article className="card landing-waitlist__card" data-landing-reveal>
-        <div className="landing-waitlist__form-head">
-          <h3 className="landing-feature-card__title">Request workspace access</h3>
-          <p className="landing-feature-card__desc">
-            Selected tier size updates automatically when choosing a plan above.
-          </p>
-        </div>
         {confirmation ? (
           <div className="landing-status" role="status" aria-live="polite">
             <span className="landing-status__badge">Queue position #{confirmation.position}</span>
@@ -195,18 +189,26 @@ export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }:
             </div>
           </div>
         ) : (
-          <WaitlistFields
-            values={activeValues}
-            fieldErrors={fieldErrors}
-            formError={formError}
-            isSubmitting={isSubmitting}
-            nameRef={nameRef}
-            emailRef={emailRef}
-            companyRef={companyRef}
-            useCaseRef={useCaseRef}
-            onFieldChange={handleFieldChange}
-            onSubmit={handleSubmit}
-          />
+          <>
+            <div className="landing-waitlist__form-head">
+              <h3 className="landing-feature-card__title">Request workspace access</h3>
+              <p className="landing-feature-card__desc">
+                Selected tier size updates automatically when choosing a plan above.
+              </p>
+            </div>
+            <WaitlistFields
+              values={activeValues}
+              fieldErrors={fieldErrors}
+              formError={formError}
+              isSubmitting={isSubmitting}
+              nameRef={nameRef}
+              emailRef={emailRef}
+              companyRef={companyRef}
+              useCaseRef={useCaseRef}
+              onFieldChange={handleFieldChange}
+              onSubmit={handleSubmit}
+            />
+          </>
         )}
       </article>
     </section>

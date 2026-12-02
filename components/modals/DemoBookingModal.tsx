@@ -121,6 +121,7 @@ export function DemoBookingModal({ isOpen, onClose }: DemoBookingModalProps) {
       className="modal"
       id="demo-dialog"
       aria-labelledby="demo-title"
+      aria-describedby="demo-desc"
       ref={dialogRef}
       onCancel={(e) => {
         e.preventDefault();
@@ -138,7 +139,9 @@ export function DemoBookingModal({ isOpen, onClose }: DemoBookingModalProps) {
         <header className="modal__head">
           <div className="modal__titles">
             <h2 id="demo-title">Book a Demo</h2>
-            <p className="modal__sub">Reserve a tailored walkthrough for your people-ops team.</p>
+            <p className="modal__sub" id="demo-desc">
+              Reserve a tailored walkthrough for your people-ops team.
+            </p>
           </div>
           <button
             className="icon-btn icon-btn--ghost"

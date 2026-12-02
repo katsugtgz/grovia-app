@@ -10,6 +10,9 @@ import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { Header } from '@/components/Header';
 import { submitLogoutRequest } from '@/components/header-helpers';
 import { InviteModal } from '@/components/modals/InviteModal';
+import { DemoBookingModal } from '@/components/modals/DemoBookingModal';
+import { SettingsModal } from '@/components/modals/SettingsModal';
+import { PeopleActionTray } from '@/components/views/people/PeopleActionTray';
 import {
   submitInvitePersonRequest,
   validateInviteInput,
@@ -194,6 +197,7 @@ describe('Unit — M3 Workspace Migration, Public Landing Mount, PII Decoupling 
         React.createElement(NotificationTray, {
           isOpen: true,
           onClose: () => {},
+          unreadCount: 2,
           people: customPeople,
         })
       );
@@ -201,6 +205,11 @@ describe('Unit — M3 Workspace Migration, Public Landing Mount, PII Decoupling 
       expect(htmlWithPeople).toContain('Custom Two');
       expect(htmlWithPeople).toContain('Custom Three');
       expect(htmlWithPeople).not.toContain('Prepended Invite');
+      // Unread indicator dots expose an accessible img role and label
+      const unreadDots =
+        htmlWithPeople.match(/<span class="tray__dot" role="img" aria-label="Unread"><\/span>/g) ??
+        [];
+      expect(unreadDots.length).toBe(2);
 
       const htmlEmpty = renderToStaticMarkup(
         React.createElement(NotificationTray, {
@@ -211,19 +220,58 @@ describe('Unit — M3 Workspace Migration, Public Landing Mount, PII Decoupling 
       );
       expect(htmlEmpty).toContain('Notifications');
       expect(htmlEmpty).toContain('Team member');
+      expect(htmlEmpty).not.toContain('tray__dot');
     });
 
-    test('CalendarCard renders with prop-drilled people and handles empty people array safely', () => {
+    test('CalendarCard renders with prop-drilled people, accessible mobile agenda region, and handles empty people array safely', () => {
       const htmlWithPeople = renderToStaticMarkup(
         React.createElement(CalendarCard, { people: SAMPLE_PEOPLE })
       );
       expect(htmlWithPeople).toContain('id="cal"');
       expect(htmlWithPeople).toContain('Weekly team sync');
+      expect(htmlWithPeople).toMatch(
+        /<div class="cal-agenda" role="region" aria-live="polite" aria-label="Week of [^"]+">/
+      );
 
       const htmlEmpty = renderToStaticMarkup(
         React.createElement(CalendarCard, { people: [] })
       );
       expect(htmlEmpty).toContain('id="cal"');
+    });
+
+    test('PeopleActionTray collapses its wrapper when unselected and lets its effect control exit hiding', () => {
+      const hiddenHtml = renderToStaticMarkup(
+        React.createElement(PeopleActionTray, {
+          selectedCount: 0,
+          onExport: () => {},
+          onMessage: () => {},
+          onArchive: () => {},
+          onClear: () => {},
+        })
+      );
+      expect(hiddenHtml).toContain('<div class="action-tray-wrap" hidden="">');
+      expect(hiddenHtml).toContain('role="toolbar" aria-label="Bulk actions" hidden=""');
+
+      const visibleHtml = renderToStaticMarkup(
+        React.createElement(PeopleActionTray, {
+          selectedCount: 2,
+          onExport: () => {},
+          onMessage: () => {},
+          onArchive: () => {},
+          onClear: () => {},
+        })
+      );
+      expect(visibleHtml).toContain('<div class="action-tray-wrap">');
+      expect(visibleHtml).not.toContain('hidden=""');
+
+      const traySource = fs.readFileSync(
+        path.resolve(process.cwd(), 'components/views/people/PeopleActionTray.tsx'),
+        'utf8'
+      );
+      expect(traySource).not.toContain('hidden={!hasSelection}');
+
+      const css = fs.readFileSync(path.resolve(process.cwd(), 'app/globals.css'), 'utf8');
+      expect(css).toContain('.action-tray-wrap[hidden]');
     });
   });
 
@@ -373,20 +421,45 @@ describe('Unit — M3 Workspace Migration, Public Landing Mount, PII Decoupling 
       }
     });
 
-    test('InviteModal SSR markup renders dialog and form fields', () => {
-      const html = renderToStaticMarkup(
+    test('InviteModal, DemoBookingModal, and SettingsModal SSR markup link subtitles via aria-describedby', () => {
+      const inviteHtml = renderToStaticMarkup(
         React.createElement(InviteModal, {
           isOpen: false,
           onClose: () => {},
           onInvite: () => {},
         })
       );
-      expect(html).toContain('id="invite-dialog"');
-      expect(html).toContain('id="invite-form"');
-      expect(html).toContain('id="invite-name"');
-      expect(html).toContain('id="invite-email"');
-      expect(html).toContain('id="invite-role"');
-      expect(html).toContain('id="invite-team"');
+      expect(inviteHtml).toContain('id="invite-dialog"');
+      expect(inviteHtml).toContain('aria-labelledby="invite-title"');
+      expect(inviteHtml).toContain('aria-describedby="invite-desc"');
+      expect(inviteHtml).toContain('class="modal__sub" id="invite-desc"');
+      expect(inviteHtml).toContain('id="invite-form"');
+      expect(inviteHtml).toContain('id="invite-name"');
+      expect(inviteHtml).toContain('id="invite-email"');
+      expect(inviteHtml).toContain('id="invite-role"');
+      expect(inviteHtml).toContain('id="invite-team"');
+
+      const demoHtml = renderToStaticMarkup(
+        React.createElement(DemoBookingModal, {
+          isOpen: false,
+          onClose: () => {},
+        })
+      );
+      expect(demoHtml).toContain('id="demo-dialog"');
+      expect(demoHtml).toContain('aria-labelledby="demo-title"');
+      expect(demoHtml).toContain('aria-describedby="demo-desc"');
+      expect(demoHtml).toContain('class="modal__sub" id="demo-desc"');
+
+      const settingsHtml = renderToStaticMarkup(
+        React.createElement(SettingsModal, {
+          isOpen: false,
+          onClose: () => {},
+        })
+      );
+      expect(settingsHtml).toContain('id="settings-dialog"');
+      expect(settingsHtml).toContain('aria-labelledby="settings-title"');
+      expect(settingsHtml).toContain('aria-describedby="settings-desc"');
+      expect(settingsHtml).toContain('class="modal__sub" id="settings-desc"');
     });
   });
 

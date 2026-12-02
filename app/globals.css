@@ -2415,6 +2415,10 @@
   max-width: 100%;
 }
 
+.action-tray-wrap[hidden] {
+  display: none;
+}
+
 .action-tray {
   display: inline-flex;
   align-items: center;
@@ -3587,6 +3591,7 @@ textarea.field__input[aria-invalid="true"] {
 .landing-preview__modules {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -5069,9 +5074,9 @@ textarea.field__input[aria-invalid="true"] {
   }
 
   .landing-preview__bar {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     padding: 8px 9px;
-    gap: 4px;
+    gap: 6px 4px;
   }
 
   .landing-preview__mod {

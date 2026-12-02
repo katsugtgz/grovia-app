@@ -159,8 +159,8 @@ export function WaitlistFields({
         </span>
       </div>
 
-      <div>
-        <button className="dark-btn" type="submit" disabled={isSubmitting}>
+      <div className="landing-waitlist__actions">
+        <button className="dark-btn landing-waitlist__submit" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Joining waitlist...' : 'Join waitlist'}
           <Icon name="chev-r" className="ico" aria-hidden="true" />
         </button>

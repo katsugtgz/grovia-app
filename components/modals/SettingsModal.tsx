@@ -108,6 +108,7 @@ export function SettingsModal({
       className="modal"
       id="settings-dialog"
       aria-labelledby="settings-title"
+      aria-describedby="settings-desc"
       ref={dialogRef}
       onCancel={(e) => {
         e.preventDefault();
@@ -122,7 +123,12 @@ export function SettingsModal({
         onSubmit={handleSubmit}
       >
         <header className="modal__head">
-          <h2 id="settings-title">Workspace settings</h2>
+          <div className="modal__titles">
+            <h2 id="settings-title">Workspace settings</h2>
+            <p className="modal__sub" id="settings-desc">
+              Personalize your greeting and daily workday goal.
+            </p>
+          </div>
           <button
             className="icon-btn icon-btn--ghost"
             type="button"

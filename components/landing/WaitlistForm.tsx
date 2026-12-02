@@ -128,32 +128,45 @@ export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }:
   return (
     <section id="waitlist" className="landing-waitlist" aria-labelledby="waitlist-title">
       <article className="card landing-waitlist__info" data-landing-reveal>
-        <span className="landing-eyebrow">
-          <Icon name="mail" className="ico" aria-hidden="true" />
-          Early access waitlist
-        </span>
-        <h2 className="landing-section__title" id="waitlist-title">
-          Reserve your team&apos;s spot on Grovia.
-        </h2>
-        <p className="landing-section__sub">
-          Tell us about your team size and workflow goals. You will receive an immediate queue
-          position and priority onboarding invite as cohorts open.
-        </p>
+        <div className="landing-waitlist__lead">
+          <span className="landing-eyebrow">
+            <Icon name="mail" className="ico" aria-hidden="true" />
+            Early access waitlist
+          </span>
+          <h2 className="landing-section__title" id="waitlist-title">
+            Reserve your team&apos;s spot on Grovia.
+          </h2>
+          <p className="landing-section__sub">
+            Tell us about your team size and workflow goals. You will receive an immediate queue
+            position and priority onboarding invite as cohorts open.
+          </p>
+        </div>
 
         <ul className="landing-tier__list">
           <li className="landing-tier__item">
-            <Icon name="check" className="ico" aria-hidden="true" />
+            <span className="landing-tier__check" aria-hidden="true">
+              <Icon name="check" className="ico" aria-hidden="true" />
+            </span>
             <span>Instant waitlist queue confirmation</span>
           </li>
           <li className="landing-tier__item">
-            <Icon name="check" className="ico" aria-hidden="true" />
+            <span className="landing-tier__check" aria-hidden="true">
+              <Icon name="check" className="ico" aria-hidden="true" />
+            </span>
             <span>Zero setup fees during early access</span>
           </li>
           <li className="landing-tier__item">
-            <Icon name="chat" className="ico" aria-hidden="true" />
+            <span className="landing-tier__check" aria-hidden="true">
+              <Icon name="chat" className="ico" aria-hidden="true" />
+            </span>
             <span>Direct rollout guidance for teams of 10+</span>
           </li>
         </ul>
+
+        <div className="landing-waitlist__footnote">
+          <span className="landing-waitlist__cohort">Next cohort opening</span>
+          <p>Rolling weekly invitations prioritized by team workflow readiness.</p>
+        </div>
       </article>
 
       <article className="card landing-waitlist__card" data-landing-reveal>
@@ -176,18 +189,26 @@ export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }:
             </div>
           </div>
         ) : (
-          <WaitlistFields
-            values={activeValues}
-            fieldErrors={fieldErrors}
-            formError={formError}
-            isSubmitting={isSubmitting}
-            nameRef={nameRef}
-            emailRef={emailRef}
-            companyRef={companyRef}
-            useCaseRef={useCaseRef}
-            onFieldChange={handleFieldChange}
-            onSubmit={handleSubmit}
-          />
+          <>
+            <div className="landing-waitlist__form-head">
+              <h3 className="landing-feature-card__title">Request workspace access</h3>
+              <p className="landing-feature-card__desc">
+                Selected tier size updates automatically when choosing a plan above.
+              </p>
+            </div>
+            <WaitlistFields
+              values={activeValues}
+              fieldErrors={fieldErrors}
+              formError={formError}
+              isSubmitting={isSubmitting}
+              nameRef={nameRef}
+              emailRef={emailRef}
+              companyRef={companyRef}
+              useCaseRef={useCaseRef}
+              onFieldChange={handleFieldChange}
+              onSubmit={handleSubmit}
+            />
+          </>
         )}
       </article>
     </section>

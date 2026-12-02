@@ -230,9 +230,11 @@ export function WorkspaceShell({
         onViewChange={handleViewChange}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenNotifications={() => {
-          setIsTrayOpen(true);
-          setUnreadNotifications(0);
+          const next = !isTrayOpen;
+          setIsTrayOpen(next);
+          if (!next) setUnreadNotifications(0);
         }}
+        isNotificationsOpen={isTrayOpen}
         unreadNotificationsCount={unreadNotifications}
         user={user}
       />
@@ -243,6 +245,7 @@ export function WorkspaceShell({
         workdayHours={workdayHours}
         people={people}
         onOpenDemo={() => setIsDemoOpen(true)}
+        onNavigateView={handleViewChange}
       />
 
       <PeopleView
@@ -258,7 +261,11 @@ export function WorkspaceShell({
 
       <NotificationTray
         isOpen={isTrayOpen}
-        onClose={() => setIsTrayOpen(false)}
+        onClose={() => {
+          setIsTrayOpen(false);
+          setUnreadNotifications(0);
+        }}
+        unreadCount={unreadNotifications}
         people={people}
       />
 

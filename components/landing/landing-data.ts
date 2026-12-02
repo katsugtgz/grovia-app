@@ -35,7 +35,7 @@ export const LANDING_FEATURES: LandingFeatureItem[] = [
   },
   {
     id: 'onboarding',
-    icon: 'user-plus',
+    icon: 'flag',
     title: 'Guided onboarding',
     description:
       'Send teammate invites, assign hardware provisioning steps, and track Day-1 checklists automatically.',
@@ -64,7 +64,7 @@ export const LANDING_PRICING_TIERS: LandingPricingTier[] = [
     id: 'starter',
     name: 'Starter',
     price: '$0',
-    cadence: '/ month',
+    cadence: '/month',
     description: 'For early teams organizing their first hires and onboarding checklists.',
     teamSize: '1-10',
     ctaLabel: 'Join Starter waitlist',
@@ -79,7 +79,7 @@ export const LANDING_PRICING_TIERS: LandingPricingTier[] = [
     id: 'growth',
     name: 'Growth',
     price: '$12',
-    cadence: '/ seat / month',
+    cadence: '/seat/month',
     description: 'Full Bento workspace for scaling operations, payroll review, and team invites.',
     badge: 'Most popular',
     featured: true,

@@ -130,6 +130,24 @@ describe('Unit — M2 Landing Page, Login Page & PII Isolation', () => {
         'utf8'
       );
       expect(loginFormSource).not.toContain('opacity: 0');
+
+      // Mobile hero preview bar must wrap on narrow phones instead of clipping the CTA
+      const mobilePreviewBarMatch = css.match(
+        /@media\s*\(width<=640px\)[\s\S]*?\.landing-preview__bar\s*\{([^}]*)\}/
+      );
+      expect(mobilePreviewBarMatch).not.toBeNull();
+      expect(mobilePreviewBarMatch?.[1]).not.toContain('flex-wrap: nowrap');
+      expect(mobilePreviewBarMatch?.[1]).toContain('flex-wrap: wrap');
+
+      // WaitlistForm header must render inside the non-confirmation branch only
+      const waitlistSource = fs.readFileSync(
+        path.resolve(process.cwd(), 'components/landing/WaitlistForm.tsx'),
+        'utf8'
+      );
+      const confirmationBranchIdx = waitlistSource.indexOf('{confirmation ?');
+      const formHeadIdx = waitlistSource.indexOf('landing-waitlist__form-head');
+      expect(confirmationBranchIdx).toBeGreaterThan(-1);
+      expect(formHeadIdx).toBeGreaterThan(confirmationBranchIdx);
     });
 
     test('components/landing/ has zero imports from data/seed-people/workspace views and uses only valid sprite icons', () => {

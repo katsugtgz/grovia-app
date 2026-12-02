@@ -202,6 +202,15 @@ export function PayrollView({ active, people }: PayrollViewProps) {
     >
       <div id="payroll-anchor" tabIndex={-1} className="sr-only" />
 
+      <div className="view__head view__head--compact">
+        <div className="view__title-wrap">
+          <h1 className="hello__title">Payroll</h1>
+          <p className="view__subtitle">
+            September 2026 · {roster.length} {roster.length === 1 ? 'teammate' : 'teammates'}
+          </p>
+        </div>
+      </div>
+
       {!currentPerson ? (
         <div className="payroll">
           <p className="table__empty">No roster data available for your role.</p>

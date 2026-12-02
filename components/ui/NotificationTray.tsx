@@ -11,6 +11,7 @@ import { no } from '@/lib/template-core';
 export interface NotificationTrayProps {
   isOpen: boolean;
   onClose: () => void;
+  unreadCount?: number;
   people?: Person[];
 }
 
@@ -43,6 +44,7 @@ const EMPTY_PEOPLE: Person[] = [];
 export function NotificationTray({
   isOpen,
   onClose,
+  unreadCount = 0,
   people = EMPTY_PEOPLE,
 }: NotificationTrayProps) {
   const trayRef = useRef<HTMLDivElement>(null);
@@ -141,14 +143,15 @@ export function NotificationTray({
       </header>
 
       <ul className="tray__list">
-        {NOTIFICATION_ITEMS.map(({ personId, fallbackId, fallbackName, action, time }) => {
+        {NOTIFICATION_ITEMS.map(({ personId, fallbackId, fallbackName, action, time }, idx) => {
           const person = people.find((p) => p.id === personId);
           const itemKey = person?.id ?? fallbackId;
           const av = person?.av ?? DEFAULT_AVATAR_COLOR;
           const name = person?.name ?? fallbackName;
+          const isUnread = idx < unreadCount;
 
           return (
-            <li key={itemKey}>
+            <li key={itemKey} className={isUnread ? 'is-unread' : undefined}>
               <span
                 className="avatar"
                 style={{ '--av': av } as React.CSSProperties}
@@ -159,6 +162,7 @@ export function NotificationTray({
                 <b>{name}</b> {action}
                 <small>{time}</small>
               </p>
+              {isUnread && <span className="tray__dot" role="img" aria-label="Unread" />}
             </li>
           );
         })}

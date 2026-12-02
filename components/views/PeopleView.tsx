@@ -214,13 +214,19 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
       <div id="people-anchor" tabIndex={-1} className="sr-only" />
 
       <div className="view__head">
-        <h1 ref={titleRef} className="hello__title" data-split>
-          {[...'People'].map((ch, idx) => (
-            <span key={idx} className="split-ch">
-              {ch}
-            </span>
-          ))}
-        </h1>
+        <div className="view__title-wrap">
+          <h1 ref={titleRef} className="hello__title" data-split>
+            {[...'People'].map((ch, idx) => (
+              <span key={idx} className="split-ch">
+                {ch}
+              </span>
+            ))}
+          </h1>
+          <p className="view__subtitle">
+            {filteredPeople.length} of {people.length}{' '}
+            {people.length === 1 ? 'teammate' : 'teammates'} shown
+          </p>
+        </div>
 
         <div className="toolbar">
           <label className="search" htmlFor="people-q">
@@ -251,30 +257,42 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
         </div>
       </div>
 
-      <div
-        className="filters"
-        id="filters"
-        role="group"
-        aria-label="Filter by team"
-      >
-        {TEAMS.map((team) => {
-          const isSelected = selectedTeam === team;
-          const count = teamCounts[team] ?? 0;
-          const label = team === 'all' ? 'All' : team;
+      <div className="people-controls">
+        <div
+          className="filters"
+          id="filters"
+          role="group"
+          aria-label="Filter by team"
+        >
+          {TEAMS.map((team) => {
+            const isSelected = selectedTeam === team;
+            const count = teamCounts[team] ?? 0;
+            const label = team === 'all' ? 'All' : team;
 
-          return (
-            <button
-              key={team}
-              className={`filter ${isSelected ? 'is-on' : ''}`}
-              type="button"
-              data-team={team}
-              aria-pressed={isSelected}
-              onClick={() => handleTeamFilter(team)}
-            >
-              {label} <span className="filter__n">{count}</span>
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={team}
+                className={`filter ${isSelected ? 'is-on' : ''}`}
+                type="button"
+                data-team={team}
+                aria-pressed={isSelected}
+                onClick={() => handleTeamFilter(team)}
+              >
+                {label} <span className="filter__n">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {people.length > 0 && (
+          <PeopleActionTray
+            selectedCount={selectedIds.size}
+            onExport={handleExportSelected}
+            onMessage={handleMessageSelected}
+            onArchive={handleArchiveSelected}
+            onClear={handleClearSelection}
+          />
+        )}
       </div>
 
       <PeopleTable
@@ -285,16 +303,6 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
         onToggleSelectAll={toggleSelectAll}
         onToggleRowSelect={toggleRowSelect}
       />
-
-      {people.length > 0 && (
-        <PeopleActionTray
-          selectedCount={selectedIds.size}
-          onExport={handleExportSelected}
-          onMessage={handleMessageSelected}
-          onArchive={handleArchiveSelected}
-          onClear={handleClearSelection}
-        />
-      )}
     </div>
   );
 }

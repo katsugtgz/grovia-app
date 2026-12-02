@@ -233,6 +233,7 @@ export function InviteModal({
       className="modal"
       id="invite-dialog"
       aria-labelledby="invite-title"
+      aria-describedby="invite-desc"
       ref={dialogRef}
       onCancel={(e) => {
         e.preventDefault();
@@ -247,7 +248,12 @@ export function InviteModal({
         onSubmit={handleSubmit}
       >
         <header className="modal__head">
-          <h2 id="invite-title">Invite a teammate</h2>
+          <div className="modal__titles">
+            <h2 id="invite-title">Invite a teammate</h2>
+            <p className="modal__sub" id="invite-desc">
+              Add a new member to your protected workspace directory.
+            </p>
+          </div>
           <button
             className="icon-btn icon-btn--ghost"
             type="button"

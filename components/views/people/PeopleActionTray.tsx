@@ -31,22 +31,20 @@ export function PeopleActionTray({
       el.hidden = false;
       gsap.fromTo(
         el,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: $(0.3), ease: 'power3.out' }
+        { y: 6, opacity: 0 },
+        { y: 0, opacity: 1, duration: $(0.25), ease: 'power3.out', clearProps: 'transform,opacity' }
       );
-    } else {
-      if (!el.hidden) {
-        gsap.to(el, {
-          y: 20,
-          opacity: 0,
-          duration: $(0.2),
-          ease: 'power2.in',
-          onComplete: () => {
-            el.hidden = true;
-            gsap.set(el, { clearProps: 'all' });
-          },
-        });
-      }
+    } else if (!el.hidden) {
+      gsap.to(el, {
+        y: 4,
+        opacity: 0,
+        duration: $(0.18),
+        ease: 'power2.in',
+        onComplete: () => {
+          el.hidden = true;
+          gsap.set(el, { clearProps: 'all' });
+        },
+      });
     }
   }, [hasSelection]);
 
@@ -57,42 +55,44 @@ export function PeopleActionTray({
         className="action-tray"
         role="toolbar"
         aria-label="Bulk actions"
-        hidden
+        hidden={!hasSelection}
       >
         <span className="action-tray__count">
           {selectedCount} selected
         </span>
-        <button
-          type="button"
-          className="action-tray__btn"
-          onClick={onExport}
-        >
-          <Icon name="download" className="ico" aria-hidden="true" />
-          Export Selected
-        </button>
-        <button
-          type="button"
-          className="action-tray__btn"
-          onClick={onMessage}
-        >
-          <Icon name="mail" className="ico" aria-hidden="true" />
-          Message
-        </button>
-        <button
-          type="button"
-          className="action-tray__btn"
-          onClick={onArchive}
-        >
-          <Icon name="x" className="ico" aria-hidden="true" />
-          Archive
-        </button>
+        <div className="action-tray__actions">
+          <button
+            type="button"
+            className="action-tray__btn"
+            onClick={onExport}
+          >
+            <Icon name="download" className="ico" aria-hidden="true" />
+            Export
+          </button>
+          <button
+            type="button"
+            className="action-tray__btn"
+            onClick={onMessage}
+          >
+            <Icon name="mail" className="ico" aria-hidden="true" />
+            Message
+          </button>
+          <button
+            type="button"
+            className="action-tray__btn"
+            onClick={onArchive}
+          >
+            <Icon name="x" className="ico" aria-hidden="true" />
+            Archive
+          </button>
+        </div>
         <button
           type="button"
           className="action-tray__btn action-tray__btn--clear"
           onClick={onClear}
           aria-label="Clear selection"
         >
-          Clear selection
+          Clear
         </button>
       </div>
     </div>

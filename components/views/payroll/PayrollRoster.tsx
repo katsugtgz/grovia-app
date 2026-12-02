@@ -19,7 +19,10 @@ export function PayrollRoster({
 }: PayrollRosterProps) {
   return (
     <aside className="card card--roster" data-card>
-      <h2 className="card__title">Team</h2>
+      <div className="roster__head">
+        <h2 className="card__title">Team</h2>
+        <span className="roster__count">{people.length} people</span>
+      </div>
       <ul
         className="roster"
         id="roster"

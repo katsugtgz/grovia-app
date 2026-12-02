@@ -127,9 +127,14 @@ export function HeaderProfileMenu({
         hidden={!isProfileOpen}
       >
         <div className="profile-menu__user">
-          <strong className="profile-menu__name" data-profile-name>
-            {displayName}
-          </strong>
+          <div className="profile-menu__head-row">
+            <strong className="profile-menu__name" data-profile-name>
+              {displayName}
+            </strong>
+            {user?.role ? (
+              <span className="profile-menu__role">{user.role}</span>
+            ) : null}
+          </div>
           <span className="profile-menu__email" data-profile-email>
             {displayEmail}
           </span>

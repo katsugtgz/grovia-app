@@ -122,7 +122,10 @@ export function SettingsModal({
         onSubmit={handleSubmit}
       >
         <header className="modal__head">
-          <h2 id="settings-title">Workspace settings</h2>
+          <div className="modal__titles">
+            <h2 id="settings-title">Workspace settings</h2>
+            <p className="modal__sub">Personalize your greeting and daily workday goal.</p>
+          </div>
           <button
             className="icon-btn icon-btn--ghost"
             type="button"

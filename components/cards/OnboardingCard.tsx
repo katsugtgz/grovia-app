@@ -172,21 +172,26 @@ export function OnboardingCard() {
 
           return (
             <div key={phase.name} className={`phase ${phase.className}`}>
+              <div className="phase__meta">
+                <span className="phase__name">{phase.name}</span>
+                <span
+                  className="phase__pct"
+                  data-phase-pct
+                  ref={(el) => {
+                    phasePctsRef.current[pIdx] = el;
+                  }}
+                >
+                  {phasePercent}%
+                </span>
+              </div>
               <span
-                className="phase__pct"
-                data-phase-pct
-                ref={(el) => {
-                  phasePctsRef.current[pIdx] = el;
-                }}
+                className="phase__bar"
+                data-filled={phaseRatio >= 0.35 ? 'true' : 'false'}
               >
-                {phasePercent}%
-              </span>
-              <span className="phase__bar">
                 <i
                   className="phase__fill"
                   style={{ '--p': phaseRatio.toFixed(3) } as React.CSSProperties}
                 />
-                <span className="phase__name">{phase.name}</span>
               </span>
             </div>
           );
@@ -194,7 +199,6 @@ export function OnboardingCard() {
       </div>
 
       <div className="tasks">
-        <div className="tasks__stack" aria-hidden="true" />
         <div className="tasks__card">
           <header className="tasks__head">
             <h3>Onboarding tasks</h3>

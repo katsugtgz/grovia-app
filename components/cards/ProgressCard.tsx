@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useCallback, useState } from 'react';
 import gsap from 'gsap';
 import { $, isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
+import { triggerToast } from '@/lib/toast';
 
 export interface DayData {
   d: string;
@@ -28,59 +29,77 @@ const formatDuration = (val: number): string =>
 
 export function ProgressCard() {
   const cardRef = useRef<HTMLElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const weekRef = useRef<HTMLUListElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const [activeDayIdx, setActiveDayIdx] = useState(6); // Tuesday (today) is index 6
+  const [activeDayIdx, setActiveDayIdx] = useState(6);
 
   const todayIndex = DAYS.findIndex((d) => d.today);
 
-  const updateTooltip = useCallback(
-    (index: number, animate = true) => {
-      const week = weekRef.current;
-      const tip = tipRef.current;
-      if (!week || !tip) return;
+  const updateTooltip = useCallback((index: number, animate = true) => {
+    const wrap = wrapRef.current;
+    const week = weekRef.current;
+    const tip = tipRef.current;
+    if (!wrap || !week || !tip) return;
 
-      const dayEls = week.querySelectorAll<HTMLLIElement>('.day');
-      const targetDay = dayEls[index];
-      if (!targetDay) return;
+    const dayEls = week.querySelectorAll<HTMLLIElement>('.day');
+    const targetDay = dayEls[index];
+    if (!targetDay) return;
 
-      const track = targetDay.querySelector<HTMLElement>('.day__track');
-      const bar = targetDay.querySelector<HTMLElement>('.day__bar');
-      if (!track || !bar) return;
+    const bar = targetDay.querySelector<HTMLElement>('.day__bar');
+    if (!bar) return;
 
-      tip.textContent = formatDuration(DAYS[index].h);
-      const left =
-        week.offsetLeft + track.offsetLeft + bar.offsetLeft + bar.offsetWidth / 2 - tip.offsetWidth / 2;
-      const top = Math.max(
-        0,
-        week.offsetTop + track.offsetTop + bar.offsetTop - tip.offsetHeight - 8
-      );
+    const wrapRect = wrap.getBoundingClientRect();
+    const barRect = bar.getBoundingClientRect();
+    if (wrapRect.width === 0 || barRect.width === 0) return;
 
-      if (animate && !isReducedMotion()) {
-        gsap.to(tip, {
-          x: left,
-          y: top,
-          duration: $(0.45),
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      } else {
-        gsap.set(tip, { x: left, y: top });
-      }
+    tip.textContent = formatDuration(DAYS[index].h);
+    const tipWidth = tip.offsetWidth;
 
-      setActiveDayIdx((prev) => (prev === index ? prev : index));
-    },
-    []
-  );
+    const barCenterX = barRect.left - wrapRect.left + barRect.width / 2;
+    const left = Math.max(0, Math.min(wrapRect.width - tipWidth, barCenterX - tipWidth / 2));
+    const caretX = Math.max(12, Math.min(tipWidth - 12, barCenterX - left));
+    tip.style.setProperty('--caret-x', `${caretX.toFixed(1)}px`);
+    const top = 2;
+
+    if (animate && !isReducedMotion()) {
+      gsap.to(tip, {
+        x: left,
+        y: top,
+        duration: $(0.45),
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    } else {
+      gsap.set(tip, { x: left, y: top });
+    }
+
+    setActiveDayIdx((prev) => (prev === index ? prev : index));
+  }, []);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       updateTooltip(todayIndex, false);
     });
-    return () => cancelAnimationFrame(id);
+    const handleResize = () => updateTooltip(todayIndex, false);
+    window.addEventListener('resize', handleResize);
+
+    const wrap = wrapRef.current;
+    let ro: ResizeObserver | null = null;
+    if (wrap && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        updateTooltip(todayIndex, false);
+      });
+      ro.observe(wrap);
+    }
+
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', handleResize);
+      ro?.disconnect();
+    };
   }, [todayIndex, updateTooltip]);
 
-  // Card hover lift and interaction listeners
   useEffect(() => {
     const card = cardRef.current;
     if (!card) return;
@@ -113,23 +132,29 @@ export function ProgressCard() {
           className="icon-btn magnetic"
           type="button"
           aria-label="Open progress report"
+          onClick={() =>
+            triggerToast('Weekly avg 6.6h · Peak Mon 7h 54m (+0.4h vs last week)')
+          }
         >
           <Icon name="arrow-ur" className="ico" aria-hidden="true" />
         </button>
       </header>
 
-      <p className="progress__sum">
+      <div className="progress__sum">
         <span className="big" data-count="6.6" data-decimals="1" data-suffix=" h">
           6.6 h
         </span>
-        <span className="progress__cap">
-          Avg. workday
-          <br />
-          last 7 days
-        </span>
-      </p>
+        <div className="progress__meta">
+          <span className="progress__cap">
+            Avg. workday
+            <br />
+            last 7 days
+          </span>
+          <span className="progress__delta">+0.4h</span>
+        </div>
+      </div>
 
-      <div className="week__wrap" style={{ position: 'relative' }}>
+      <div className="week__wrap" ref={wrapRef}>
         <ul
           className="week"
           id="week"

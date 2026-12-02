@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
+import { triggerToast } from '@/lib/toast';
 
 export interface AccordionSection {
   id: string;
@@ -153,6 +154,9 @@ export function AccordionCard() {
                 className="icon-btn icon-btn--ghost"
                 type="button"
                 aria-label="Device options"
+                onClick={() =>
+                  triggerToast('Studio laptop 14" · Serial GRV-4410 · AppleCare+ active')
+                }
               >
                 <Icon name="dots-v" className="ico" aria-hidden="true" />
               </button>

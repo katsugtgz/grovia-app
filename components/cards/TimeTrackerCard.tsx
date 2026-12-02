@@ -9,6 +9,7 @@ import { triggerToast } from '@/lib/toast';
 export interface TimeTrackerCardProps {
   initialSeconds?: number;
   workdayHours?: number;
+  onOpenTimesheet?: () => void;
 }
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -16,6 +17,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 export function TimeTrackerCard({
   initialSeconds = 9312,
   workdayHours = 8,
+  onOpenTimesheet,
 }: TimeTrackerCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGCircleElement>(null);
@@ -198,6 +200,13 @@ export function TimeTrackerCard({
           className="icon-btn magnetic"
           type="button"
           aria-label="Open timesheet"
+          onClick={() => {
+            if (onOpenTimesheet) {
+              onOpenTimesheet();
+            } else {
+              triggerToast(`Daily target: ${workdayHours}h workday`);
+            }
+          }}
         >
           <Icon name="arrow-ur" className="ico" aria-hidden="true" />
         </button>
@@ -252,13 +261,12 @@ export function TimeTrackerCard({
           <p className="dial__cap">
             <span className="dial__state" id="timer-state">
               {isRunning ? 'Tracking' : 'Paused'}
-            </span>{' '}
-            ·{' '}
+            </span>
+            <span aria-hidden="true">·</span>
             <span className="clock__sec" id="clock-sec">
               {renderDigitCol(secs[0])}
-              {renderDigitCol(secs[1])}
+              {renderDigitCol(secs[1])}s
             </span>
-            s
           </p>
         </div>
       </div>

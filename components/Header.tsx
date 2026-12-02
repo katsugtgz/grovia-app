@@ -12,6 +12,7 @@ export interface HeaderProps {
   onViewChange?: (view: ViewType) => void;
   onOpenSettings?: () => void;
   onOpenNotifications?: () => void;
+  isNotificationsOpen?: boolean;
   unreadNotificationsCount?: number;
   user: AuthUser;
   onLogout?: () => void | Promise<void>;
@@ -29,6 +30,7 @@ export function Header({
   onViewChange,
   onOpenSettings,
   onOpenNotifications,
+  isNotificationsOpen = false,
   unreadNotificationsCount = 3,
   user,
   onLogout,
@@ -229,6 +231,8 @@ export function Header({
           className="round-btn magnetic"
           type="button"
           id="bell"
+          aria-expanded={isNotificationsOpen}
+          aria-controls="tray"
           aria-label={
             unreadNotificationsCount > 0
               ? `Notifications, ${unreadNotificationsCount} new`

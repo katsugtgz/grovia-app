@@ -86,7 +86,7 @@ const WEEKS: CalendarWeek[] = [
         slot: 4,
         len: 2,
         title: 'Onboarding session',
-        sub: 'Welcome Person 02 & Person 04',
+        sub: 'Person 02 & Person 04',
         tone: '',
         who: ['1', '3'],
       },
@@ -137,6 +137,18 @@ const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TIME_LABELS = ['8:00 am', '9:00 am', '10:00 am', '11:00 am'];
 
 const EMPTY_PEOPLE: Person[] = [];
+
+function formatEventSchedule(week: CalendarWeek, ev: CalendarEvent): string {
+  const startIdx = Math.min(DAY_NAMES.length - 1, Math.max(0, ev.day));
+  const endIdx = Math.min(DAY_NAMES.length - 1, Math.max(startIdx, ev.day + ev.span - 1));
+  const dayRange =
+    startIdx === endIdx
+      ? `${DAY_NAMES[startIdx]} ${week.days[startIdx]}`
+      : `${DAY_NAMES[startIdx]} ${week.days[startIdx]} – ${DAY_NAMES[endIdx]} ${week.days[endIdx]}`;
+  const hour = 8 + Math.floor(ev.slot / 2);
+  const mins = ev.slot % 2 === 1 ? '30' : '00';
+  return `${dayRange} · ${hour}:${mins} am`;
+}
 
 export function CalendarCard({ people = EMPTY_PEOPLE }: CalendarCardProps) {
   const cardRef = useRef<HTMLElement>(null);
@@ -354,6 +366,54 @@ export function CalendarCard({ people = EMPTY_PEOPLE }: CalendarCardProps) {
             } as React.CSSProperties}
           />
         )}
+      </div>
+
+      {/* Compact mobile week agenda — prevents mid-word horizontal clipping on narrow screens */}
+      <div className="cal-agenda" aria-label={`Week of ${activeWeek.title}`}>
+        <ul className="cal-agenda__days">
+          {activeWeek.days.map((dayNum, dIdx) => (
+            <li
+              key={`m-day-${dayNum}-${dIdx}`}
+              className={`cal-agenda__day ${activeWeek.today === dIdx ? 'is-today' : ''}`}
+            >
+              <span className="cal__dname">{DAY_NAMES[dIdx]}</span>
+              <span className="cal__dnum">{dayNum}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="cal-agenda__list">
+          {activeWeek.events.map((ev, evIdx) => (
+            <button
+              key={`m-${ev.id}`}
+              className={`cal-agenda__item ${ev.tone ? `ev--${ev.tone}` : ''}`}
+              type="button"
+              data-ev-mobile={evIdx}
+              onClick={(e) => handleEventClick(ev, e)}
+            >
+              <div className="cal-agenda__body">
+                <span className="cal-agenda__when">{formatEventSchedule(activeWeek, ev)}</span>
+                <b className="cal-agenda__title">{ev.title}</b>
+                <small className="cal-agenda__sub">{ev.sub}</small>
+              </div>
+              <span className="avatars">
+                {ev.who.map((personId) => {
+                  const person = people.find((p) => p.id === personId);
+                  const av = person?.av ?? DEFAULT_AVATAR_COLOR;
+                  return (
+                    <span
+                      key={`ev-m-av-${ev.id}-${personId}`}
+                      className="avatar"
+                      style={{ '--av': av } as React.CSSProperties}
+                      aria-hidden="true"
+                      dangerouslySetInnerHTML={{ __html: no(person?.look, av) }}
+                    />
+                  );
+                })}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </article>
   );

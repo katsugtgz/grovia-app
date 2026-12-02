@@ -49,7 +49,6 @@ export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
         });
       }
     } catch {
-      // Fallback calculation if offline
       const currentRev = traffic * (conversionRate / 100) * aov;
       const projConv = conversionRate * 1.35;
       const projRev = traffic * (projConv / 100) * aov;
@@ -74,7 +73,6 @@ export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
     triggerToast('ROI model recalculated');
   };
 
-  // Card hover lift
   useEffect(() => {
     const card = cardRef.current;
     if (!card) return;
@@ -101,95 +99,89 @@ export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
 
   return (
     <article className="card card--roi" data-card ref={cardRef}>
-      <header className="card__head">
-        <h2 className="card__title">Growth &amp; ROI Model</h2>
-        <span className="glass-chip" data-prefix="">
-          {roiData?.projectedRoiMultiple || '4.2x'} ROI
-        </span>
-      </header>
+      <div className="roi__layout">
+        <form className="roi-form" onSubmit={handleSubmit}>
+          <header className="roi__head">
+            <div>
+              <h2 className="card__title">Growth &amp; ROI Model</h2>
+              <p className="roi__sub">
+                Estimate annual revenue lift from faster hiring and onboarding ramp times.
+              </p>
+            </div>
+            <span className="roi__badge">
+              {roiData?.projectedRoiMultiple || '4.2x'} ROI
+            </span>
+          </header>
 
-      <form className="roi-form" onSubmit={handleSubmit} style={{ marginTop: '12px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-          <div>
-            <label
-              htmlFor="roi-traffic"
-              style={{ fontSize: '11px', color: 'var(--dim)', display: 'block', marginBottom: '4px' }}
-            >
-              Monthly Traffic
-            </label>
-            <input
-              id="roi-traffic"
-              type="number"
-              className="field__input"
-              value={traffic}
-              min={100}
-              max={10000000}
-              onChange={(e) => {
-                const val = e.target.valueAsNumber;
-                if (!Number.isNaN(val) && Number.isFinite(val)) setTraffic(val);
-              }}
-              style={{ width: '100%', padding: '6px 10px', fontSize: '13px' }}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="roi-conv"
-              style={{ fontSize: '11px', color: 'var(--dim)', display: 'block', marginBottom: '4px' }}
-            >
-              Conversion (%)
-            </label>
-            <input
-              id="roi-conv"
-              type="number"
-              step="0.1"
-              className="field__input"
-              value={conversionRate}
-              min={0.1}
-              max={100}
-              onChange={(e) => {
-                const val = e.target.valueAsNumber;
-                if (!Number.isNaN(val) && Number.isFinite(val)) setConversionRate(val);
-              }}
-              style={{ width: '100%', padding: '6px 10px', fontSize: '13px' }}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="roi-aov"
-              style={{ fontSize: '11px', color: 'var(--dim)', display: 'block', marginBottom: '4px' }}
-            >
-              Avg Order ($)
-            </label>
-            <input
-              id="roi-aov"
-              type="number"
-              className="field__input"
-              value={aov}
-              min={1}
-              max={100000}
-              onChange={(e) => {
-                const val = e.target.valueAsNumber;
-                if (!Number.isNaN(val) && Number.isFinite(val)) setAov(val);
-              }}
-              style={{ width: '100%', padding: '6px 10px', fontSize: '13px' }}
-            />
-          </div>
-        </div>
+          <div className="roi__inputs">
+            <div className="field">
+              <label htmlFor="roi-traffic" className="field__label">
+                Monthly Traffic
+              </label>
+              <input
+                id="roi-traffic"
+                type="number"
+                className="field__input roi__input"
+                value={traffic}
+                min={100}
+                max={10000000}
+                onChange={(e) => {
+                  const val = e.target.valueAsNumber;
+                  if (!Number.isNaN(val) && Number.isFinite(val)) setTraffic(val);
+                }}
+              />
+            </div>
 
-        <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="field">
+              <label htmlFor="roi-conv" className="field__label">
+                Conversion (%)
+              </label>
+              <input
+                id="roi-conv"
+                type="number"
+                step="0.1"
+                className="field__input roi__input"
+                value={conversionRate}
+                min={0.1}
+                max={100}
+                onChange={(e) => {
+                  const val = e.target.valueAsNumber;
+                  if (!Number.isNaN(val) && Number.isFinite(val)) setConversionRate(val);
+                }}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="roi-aov" className="field__label">
+                Avg Order ($)
+              </label>
+              <input
+                id="roi-aov"
+                type="number"
+                className="field__input roi__input"
+                value={aov}
+                min={1}
+                max={100000}
+                onChange={(e) => {
+                  const val = e.target.valueAsNumber;
+                  if (!Number.isNaN(val) && Number.isFinite(val)) setAov(val);
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="roi__actions">
             <button
-              className="chip-btn magnetic"
+              className="dark-btn magnetic roi__btn"
               type="submit"
               disabled={isLoading}
-              style={{ fontSize: '12px', padding: '6px 14px' }}
             >
               <Icon name="bolt" className="ico" aria-hidden="true" />
               <span>{isLoading ? 'Computing...' : 'Recalculate'}</span>
             </button>
             <button
               id="book-demo-btn"
-              className="chip-btn"
+              className="chip-btn roi__btn"
               type="button"
               onClick={() => {
                 if (onOpenDemo) {
@@ -198,22 +190,38 @@ export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
                   window.dispatchEvent(new CustomEvent('grovia:open-demo'));
                 }
               }}
-              style={{ fontSize: '12px', padding: '6px 14px' }}
             >
               <span>Book a demo</span>
+              <Icon name="chev-r" className="ico" aria-hidden="true" />
             </button>
           </div>
+        </form>
 
-          {roiData && (
-            <div style={{ textAlign: 'right' }}>
-              <span style={{ fontSize: '11px', color: 'var(--dim)' }}>Projected Gain: </span>
-              <b style={{ font: '600 15px var(--font-body)', color: 'var(--honey-deep)' }}>
-                +${Math.round(roiData.incrementalAnnualGain).toLocaleString('en-US')}/yr
-              </b>
+        {roiData && (
+          <div className="roi__summary" aria-live="polite">
+            <div className="roi__summary-top">
+              <span className="roi__summary-kicker">Projected Annual Gain</span>
+              <span className="roi__summary-pill">
+                {roiData.projectedConversionRate.toFixed(2)}% target conv.
+              </span>
             </div>
-          )}
-        </div>
-      </form>
+            <p className="roi__gain">
+              +${Math.round(roiData.incrementalAnnualGain).toLocaleString('en-US')}
+              <span>/yr</span>
+            </p>
+            <dl className="roi__metrics">
+              <div>
+                <dt>Current monthly</dt>
+                <dd>${Math.round(roiData.currentMonthlyRevenue).toLocaleString('en-US')}</dd>
+              </div>
+              <div>
+                <dt>Projected monthly</dt>
+                <dd>${Math.round(roiData.projectedMonthlyRevenue).toLocaleString('en-US')}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </div>
     </article>
   );
 }

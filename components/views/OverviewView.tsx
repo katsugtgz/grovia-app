@@ -11,7 +11,7 @@ import { OnboardingCard } from '@/components/cards/OnboardingCard';
 import { AccordionCard } from '@/components/cards/AccordionCard';
 import { CalendarCard } from '@/components/cards/CalendarCard';
 import { GrowthRoiCard } from '@/components/cards/GrowthRoiCard';
-import type { Person } from '@/lib/types';
+import type { Person, ViewType } from '@/lib/types';
 
 export interface OverviewViewProps {
   active: boolean;
@@ -19,6 +19,7 @@ export interface OverviewViewProps {
   workdayHours?: number;
   people?: Person[];
   onOpenDemo?: () => void;
+  onNavigateView?: (view: ViewType) => void;
 }
 
 const EMPTY_PEOPLE: Person[] = [];
@@ -29,6 +30,7 @@ export function OverviewView({
   workdayHours = 8,
   people = EMPTY_PEOPLE,
   onOpenDemo,
+  onNavigateView,
 }: OverviewViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -176,13 +178,16 @@ export function OverviewView({
       <div className="bento">
         <ProfileCard />
         <ProgressCard />
-        <TimeTrackerCard workdayHours={workdayHours} />
+        <TimeTrackerCard
+          workdayHours={workdayHours}
+          onOpenTimesheet={onNavigateView ? () => onNavigateView('payroll') : undefined}
+        />
         <OnboardingCard />
         <AccordionCard />
         <CalendarCard people={people} />
       </div>
 
-      <div style={{ marginTop: 'var(--gap)' }}>
+      <div className="overview__roi">
         <GrowthRoiCard onOpenDemo={onOpenDemo} />
       </div>
     </div>

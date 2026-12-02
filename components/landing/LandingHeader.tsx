@@ -113,7 +113,7 @@ export function LandingHeader() {
           Sign in
         </Link>
         <Link className="dark-btn" href="/workspace" prefetch={false}>
-          Open Workspace
+          Open workspace
           <Icon name="arrow-ur" className="ico" aria-hidden="true" />
         </Link>
       </div>

@@ -17,8 +17,8 @@ export function LandingPricing({ onSelectTier }: LandingPricingProps) {
           </h2>
         </div>
         <p className="landing-section__sub">
-          Start free on Starter or reserve early access for Growth and Enterprise rollouts via the
-          waitlist below.
+          Reserve free Starter access for up to 10 seats, or request Growth and Enterprise cohort
+          onboarding via the waitlist below.
         </p>
       </div>
 

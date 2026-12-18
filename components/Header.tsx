@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { getLoadedGsap, loadGsap } from '@/lib/gsap-loader';
 import type { AuthUser, ViewType } from '@/lib/types';
 import { Icon } from '@/components/ui/Icon';
 import { $, isReducedMotion } from '@/lib/motion';
@@ -43,6 +43,7 @@ export function Header({
   const capRRef = useRef<HTMLElement>(null);
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const hasMountedRef = useRef(false);
+  const prevLeftRef = useRef<number | null>(null);
 
   // Synchronize sliding indicator pill position with direction-aware GSAP easing
   const updatePillPosition = useCallback(
@@ -65,64 +66,83 @@ export function Header({
 
       if (!capLRef.current || !midRef.current || !capRRef.current) return;
 
-      capLRef.current.style.transform = `translateX(${leftOffset}px)`;
-      capRRef.current.style.transform = `translateX(${leftOffset + width - height}px)`;
-      midRef.current.style.transform = `translateX(${leftOffset + height / 2}px) scaleX(${Math.max(0, width - height) / 100})`;
+      const prevLeft = prevLeftRef.current ?? leftOffset;
+      prevLeftRef.current = leftOffset;
+      tabsNavRef.current.classList.add('has-pill');
       pillRef.current.style.opacity = '1';
 
       if (!animate || isReducedMotion()) {
+        getLoadedGsap()?.killTweensOf([
+          capLRef.current,
+          midRef.current,
+          capRRef.current,
+          pillRef.current,
+        ]);
+        capLRef.current.style.transform = `translateX(${leftOffset}px)`;
+        capRRef.current.style.transform = `translateX(${leftOffset + width - height}px)`;
+        midRef.current.style.transform = `translateX(${leftOffset + height / 2}px) scaleX(${Math.max(0, width - height) / 100})`;
         return;
       }
 
-      const currentX = (gsap.getProperty(capLRef.current, 'x') as number) || 0;
-      const movingRight = leftOffset > currentX;
+      const movingRight = leftOffset >= prevLeft;
+      const duration = $(0.34);
+      const ease = 'power3.out';
+      const capL = capLRef.current;
+      const mid = midRef.current;
+      const capR = capRRef.current;
+      const pill = pillRef.current;
 
-      const duration = $(0.6);
-      const ease = 'power3.inOut';
-
-      gsap
-        .timeline()
-        .to(
-          capLRef.current,
-          {
-            x: leftOffset,
-            duration,
-            ease,
-            delay: movingRight ? $(0.06) : 0,
-          },
-          0
-        )
-        .to(
-          capRRef.current,
-          {
-            x: leftOffset + width - height,
-            duration,
-            ease,
-            delay: !movingRight ? $(0.06) : 0,
-          },
-          0
-        )
-        .to(
-          midRef.current,
-          {
-            x: leftOffset + height / 2,
-            scaleX: Math.max(0, width - height) / 100,
-            duration,
-            ease,
-            delay: $(0.03),
-          },
-          0
-        )
-        .to(pillRef.current, { opacity: 1, duration: $(0.2) }, 0);
+      void loadGsap().then((gsap) => {
+        gsap.killTweensOf([capL, mid, capR, pill]);
+        gsap
+          .timeline()
+          .to(
+            capL,
+            {
+              x: leftOffset,
+              duration,
+              ease,
+              delay: movingRight ? $(0.04) : 0,
+            },
+            0
+          )
+          .to(
+            capR,
+            {
+              x: leftOffset + width - height,
+              duration,
+              ease,
+              delay: !movingRight ? $(0.04) : 0,
+            },
+            0
+          )
+          .to(
+            mid,
+            {
+              x: leftOffset + height / 2,
+              scaleX: Math.max(0, width - height) / 100,
+              duration,
+              ease,
+              delay: $(0.02),
+            },
+            0
+          )
+          .to(pill, { opacity: 1, duration: $(0.16) }, 0);
+      });
     },
     [activeView]
   );
 
   useEffect(() => {
-    updatePillPosition(false);
-    const handleResize = () => updatePillPosition(false);
+    const handleResize = () => {
+      if (tabsNavRef.current?.classList.contains('has-pill')) {
+        updatePillPosition(false);
+      }
+    };
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
   }, [updatePillPosition]);
 
   useEffect(() => {
@@ -151,16 +171,18 @@ export function Header({
     if (bellBtnRef.current && !isReducedMotion()) {
       const ico = bellBtnRef.current.querySelector('.ico');
       if (ico) {
-        gsap.fromTo(
-          ico,
-          { rotation: 0 },
-          {
-            keyframes: { rotation: [0, 18, -14, 10, -6, 0] },
-            duration: 0.8,
-            ease: 'power1.out',
-            transformOrigin: '50% 10%',
-          }
-        );
+        void loadGsap().then((gsap) => {
+          gsap.fromTo(
+            ico,
+            { rotation: 0 },
+            {
+              keyframes: { rotation: [0, 18, -14, 10, -6, 0] },
+              duration: 0.8,
+              ease: 'power1.out',
+              transformOrigin: '50% 10%',
+            }
+          );
+        });
       }
     }
     onOpenNotifications?.();
@@ -251,6 +273,7 @@ export function Header({
         <HeaderProfileMenu
           user={user}
           onLogout={onLogout}
+          onOpenSettings={onOpenSettings}
           defaultProfileOpen={defaultProfileOpen}
         />
       </div>

@@ -76,6 +76,9 @@ export function WaitlistFields({
             name="email"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
             maxLength={255}
             required
             readOnly={isSubmitting}
@@ -130,7 +133,7 @@ export function WaitlistFields({
           >
             {WAITLIST_TEAM_SIZES.map((size) => (
               <option key={size} value={size}>
-                {size} people
+                {size.replace('-', '–')} people
               </option>
             ))}
           </select>
@@ -164,6 +167,9 @@ export function WaitlistFields({
           {isSubmitting ? 'Joining waitlist...' : 'Join waitlist'}
           <Icon name="chev-r" className="ico" aria-hidden="true" />
         </button>
+        <span className="landing-waitlist__reassure">
+          No credit card required · Weekly cohort invites
+        </span>
       </div>
     </form>
   );

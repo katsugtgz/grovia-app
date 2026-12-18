@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $, isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
 import { triggerToast } from '@/lib/toast';
@@ -49,33 +49,37 @@ export function DemoBookingModal({ isOpen, onClose }: DemoBookingModalProps) {
         focusTimer = setTimeout(() => nameInputRef.current?.focus(), 50);
 
         if (!isReducedMotion()) {
-          gsap.fromTo(
-            dialog,
-            { opacity: 0, y: 18, scale: 0.97 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: $(0.45),
-              ease: 'back.out(1.6)',
-              clearProps: 'transform,opacity',
-            }
-          );
+          void loadGsap().then((gsap) => {
+            gsap.fromTo(
+              dialog,
+              { opacity: 0, y: 18, scale: 0.97 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: $(0.45),
+                ease: 'back.out(1.6)',
+                clearProps: 'transform,opacity',
+              }
+            );
+          });
         }
       }
     } else {
       if (dialog.open) {
         if (!isReducedMotion()) {
-          gsap.to(dialog, {
-            opacity: 0,
-            y: 10,
-            scale: 0.98,
-            duration: $(0.2),
-            ease: 'power2.in',
-            onComplete: () => {
-              dialog.close();
-              gsap.set(dialog, { clearProps: 'all' });
-            },
+          void loadGsap().then((gsap) => {
+            gsap.to(dialog, {
+              opacity: 0,
+              y: 10,
+              scale: 0.98,
+              duration: $(0.2),
+              ease: 'power2.in',
+              onComplete: () => {
+                dialog.close();
+                gsap.set(dialog, { clearProps: 'all' });
+              },
+            });
           });
         } else {
           dialog.close();
@@ -137,14 +141,19 @@ export function DemoBookingModal({ isOpen, onClose }: DemoBookingModalProps) {
         onSubmit={handleSubmit}
       >
         <header className="modal__head">
-          <div className="modal__titles">
-            <h2 id="demo-title">Book a Demo</h2>
-            <p className="modal__sub" id="demo-desc">
-              Reserve a tailored walkthrough for your people-ops team.
-            </p>
+          <div className="modal__lead">
+            <span className="modal__ico" aria-hidden="true">
+              <Icon name="bolt" className="ico" aria-hidden="true" />
+            </span>
+            <div className="modal__titles">
+              <h2 id="demo-title">Book a Demo</h2>
+              <p className="modal__sub" id="demo-desc">
+                Reserve a tailored walkthrough for your people-ops team.
+              </p>
+            </div>
           </div>
           <button
-            className="icon-btn icon-btn--ghost"
+            className="icon-btn modal__close"
             type="button"
             data-close
             aria-label="Close demo booking dialog"

@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { $, isReducedMotion } from '@/lib/motion';
+import { isReducedMotion } from '@/lib/motion';
 import { LandingHeader } from './LandingHeader';
 import { LandingHero } from './LandingHero';
 import { LandingFeatures } from './LandingFeatures';
@@ -59,25 +58,8 @@ export function LandingPage({ header }: LandingPageProps) {
 
     root.addEventListener('click', handleAnchorClick);
 
-    if (isReducedMotion()) {
-      return () => {
-        root.removeEventListener('click', handleAnchorClick);
-      };
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.from('[data-landing-reveal]', {
-        y: 16,
-        duration: $(0.5),
-        stagger: 0.05,
-        ease: 'power3.out',
-        clearProps: 'transform',
-      });
-    }, root);
-
     return () => {
       root.removeEventListener('click', handleAnchorClick);
-      ctx.revert();
     };
   }, []);
 

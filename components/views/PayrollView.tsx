@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState, useMemo } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $, isReducedMotion } from '@/lib/motion';
 import type { Person } from '@/lib/types';
 import {
@@ -140,39 +140,47 @@ export function PayrollView({ active, people }: PayrollViewProps) {
 
   useEffect(() => {
     if (!active || isReducedMotion()) return;
+    let cancelled = false;
 
-    if (heroAvRef.current) {
-      gsap.fromTo(
-        heroAvRef.current,
-        { scale: 0.6, opacity: 0, rotation: -8 },
-        { scale: 1, opacity: 1, rotation: 0, duration: $(0.7), ease: 'back.out(2)' }
-      );
-    }
-
-    if (nameRef.current && roleRef.current) {
-      gsap.fromTo(
-        [nameRef.current, roleRef.current],
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: $(0.5), stagger: $(0.05), ease: 'power3.out' }
-      );
-    }
-
-    if (monthGridRef.current) {
-      const chips = monthGridRef.current.querySelectorAll('.mday__chip');
-      if (chips.length) {
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      if (heroAvRef.current) {
         gsap.fromTo(
-          chips,
-          { scale: 0.4, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: $(0.45),
-            ease: 'back.out(2.5)',
-            stagger: $(0.012),
-          }
+          heroAvRef.current,
+          { scale: 0.6, opacity: 0, rotation: -8 },
+          { scale: 1, opacity: 1, rotation: 0, duration: $(0.7), ease: 'back.out(2)' }
         );
       }
-    }
+
+      if (nameRef.current && roleRef.current) {
+        gsap.fromTo(
+          [nameRef.current, roleRef.current],
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: $(0.5), stagger: $(0.05), ease: 'power3.out' }
+        );
+      }
+
+      if (monthGridRef.current) {
+        const chips = monthGridRef.current.querySelectorAll('.mday__chip');
+        if (chips.length) {
+          gsap.fromTo(
+            chips,
+            { scale: 0.4, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: $(0.45),
+              ease: 'back.out(2.5)',
+              stagger: $(0.012),
+            }
+          );
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [active, currentPersonId]);
 
   const handleDownloadDoc = (type: 'contract' | 'payslip') => {
@@ -192,13 +200,24 @@ export function PayrollView({ active, people }: PayrollViewProps) {
     triggerToast(`${filename} downloaded`);
   };
 
+  if (!active) {
+    return (
+      <div
+        ref={containerRef}
+        className="view"
+        id="view-payroll"
+        data-view-panel="payroll"
+        hidden
+      />
+    );
+  }
+
   return (
     <div
       ref={containerRef}
-      className={`view ${active ? 'is-active' : ''}`}
+      className="view is-active"
       id="view-payroll"
       data-view-panel="payroll"
-      hidden={!active}
     >
       <div id="payroll-anchor" tabIndex={-1} className="sr-only" />
 
@@ -206,8 +225,26 @@ export function PayrollView({ active, people }: PayrollViewProps) {
         <div className="view__title-wrap">
           <h1 className="hello__title">Payroll</h1>
           <p className="view__subtitle">
-            September 2026 · {roster.length} {roster.length === 1 ? 'teammate' : 'teammates'}
+            September 2026 · {roster.length} {roster.length === 1 ? 'teammate' : 'teammates'} in cycle
           </p>
+        </div>
+        <div className="hello__badge-row">
+          <div className="payroll-transit" aria-label="Payroll cycle progress">
+            <span className="payroll-transit__stop is-done">
+              <i aria-hidden="true" />
+              Sep 1 Open
+            </span>
+            <span className="payroll-transit__wire is-done" aria-hidden="true" />
+            <span className="payroll-transit__stop is-now">
+              <i aria-hidden="true" />
+              Sep 29 Review
+            </span>
+            <span className="payroll-transit__wire" aria-hidden="true" />
+            <span className="payroll-transit__stop">
+              <i aria-hidden="true" />
+              Sep 30 Payout
+            </span>
+          </div>
         </div>
       </div>
 
@@ -225,6 +262,8 @@ export function PayrollView({ active, people }: PayrollViewProps) {
         />
 
         <PayrollTimesheet
+          personName={currentPerson.name}
+          hourlyRate={rate}
           monthGridRef={monthGridRef}
           workedHours={timesheetSummary.worked}
           totalPay={totalPay}

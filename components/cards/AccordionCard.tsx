@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
-import gsap from 'gsap';
+import React, { useRef, useState } from 'react';
+import { loadGsap } from '@/lib/gsap-loader';
 import { isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
 import { triggerToast } from '@/lib/toast';
@@ -13,7 +13,6 @@ export interface AccordionSection {
 }
 
 export function AccordionCard() {
-  const cardRef = useRef<HTMLElement>(null);
   const itemsRef = useRef<(HTMLElement | null)[]>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(1); // Devices open by default
 
@@ -30,25 +29,28 @@ export function AccordionCard() {
     requestAnimationFrame(() => {
       if (isReducedMotion()) return;
 
-      itemsRef.current.forEach((el, idx) => {
-        if (!el) return;
-        const newTop = el.getBoundingClientRect().top;
-        const deltaY = oldTops[idx] - newTop;
-        if (deltaY !== 0) {
-          gsap.fromTo(
-            el,
-            { y: deltaY },
-            { y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform' }
-          );
-        }
+      const deltas = itemsRef.current.map((el, idx) => {
+        if (!el) return 0;
+        return oldTops[idx] - el.getBoundingClientRect().top;
       });
+      const activeBodyChildren =
+        nextIndex !== null ? itemsRef.current[nextIndex]?.querySelector('.acc__body')?.children : null;
 
-      if (nextIndex !== null) {
-        const activeItem = itemsRef.current[nextIndex];
-        const body = activeItem?.querySelector('.acc__body');
-        if (body?.children.length) {
+      void loadGsap().then((gsap) => {
+        itemsRef.current.forEach((el, idx) => {
+          const deltaY = deltas[idx];
+          if (el && deltaY !== 0) {
+            gsap.fromTo(
+              el,
+              { y: deltaY },
+              { y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform' }
+            );
+          }
+        });
+
+        if (activeBodyChildren?.length) {
           gsap.fromTo(
-            body.children,
+            activeBodyChildren,
             { opacity: 0, y: -8 },
             {
               opacity: 1,
@@ -61,41 +63,20 @@ export function AccordionCard() {
             }
           );
         }
-      }
+      });
     });
   };
 
-  // Card hover lift
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-
-    const handlePointerEnter = () => {
-      if (!isReducedMotion()) {
-        gsap.to(card, { y: -3, duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
-      }
-    };
-
-    const handlePointerLeave = () => {
-      if (!isReducedMotion()) {
-        gsap.to(card, { y: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-      }
-    };
-
-    card.addEventListener('pointerenter', handlePointerEnter);
-    card.addEventListener('pointerleave', handlePointerLeave);
-    return () => {
-      card.removeEventListener('pointerenter', handlePointerEnter);
-      card.removeEventListener('pointerleave', handlePointerLeave);
-    };
-  }, []);
-
   return (
-    <article className="card card--acc" data-card ref={cardRef}>
+    <article className="card card--acc" data-card>
+      <header className="acc__card-head">
+        <span className="acc__card-title">Demo Person 01</span>
+        <span className="acc__card-sub">Profile details</span>
+      </header>
       <div className="acc" id="acc">
         {/* Item 0: Pension plan */}
         <section
-          className="acc__item"
+          className={`acc__item ${openIndex === 0 ? 'is-open' : ''}`}
           ref={(el) => {
             itemsRef.current[0] = el;
           }}
@@ -107,8 +88,16 @@ export function AccordionCard() {
               aria-expanded={openIndex === 0}
               onClick={() => toggleItem(0)}
             >
-              Pension plan
-              <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              <span className="acc__lead">
+                <span className="acc__ico" aria-hidden="true">
+                  <Icon name="shield" className="ico" aria-hidden="true" />
+                </span>
+                <span>Pension plan</span>
+              </span>
+              <span className="acc__end">
+                <span className="acc__meta">6% match</span>
+                <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              </span>
             </button>
           </h3>
           <div className="acc__body" hidden={openIndex !== 0}>
@@ -125,7 +114,7 @@ export function AccordionCard() {
 
         {/* Item 1: Devices */}
         <section
-          className="acc__item"
+          className={`acc__item ${openIndex === 1 ? 'is-open' : ''}`}
           ref={(el) => {
             itemsRef.current[1] = el;
           }}
@@ -137,8 +126,16 @@ export function AccordionCard() {
               aria-expanded={openIndex === 1}
               onClick={() => toggleItem(1)}
             >
-              Devices
-              <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              <span className="acc__lead">
+                <span className="acc__ico" aria-hidden="true">
+                  <Icon name="laptop" className="ico" aria-hidden="true" />
+                </span>
+                <span>Devices</span>
+              </span>
+              <span className="acc__end">
+                <span className="acc__meta">1 issued</span>
+                <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              </span>
             </button>
           </h3>
           <div className="acc__body" hidden={openIndex !== 1}>
@@ -148,7 +145,7 @@ export function AccordionCard() {
               </span>
               <span className="device__txt">
                 <b>Studio laptop 14&quot;</b>
-                <small>Issued Sep 29</small>
+                <small>Issued Mar 2024 · AppleCare+</small>
               </span>
               <button
                 className="icon-btn icon-btn--ghost"
@@ -166,7 +163,7 @@ export function AccordionCard() {
 
         {/* Item 2: Compensation */}
         <section
-          className="acc__item"
+          className={`acc__item ${openIndex === 2 ? 'is-open' : ''}`}
           ref={(el) => {
             itemsRef.current[2] = el;
           }}
@@ -178,25 +175,33 @@ export function AccordionCard() {
               aria-expanded={openIndex === 2}
               onClick={() => toggleItem(2)}
             >
-              Compensation
-              <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              <span className="acc__lead">
+                <span className="acc__ico" aria-hidden="true">
+                  <Icon name="doc" className="ico" aria-hidden="true" />
+                </span>
+                <span>Compensation</span>
+              </span>
+              <span className="acc__end">
+                <span className="acc__meta">$66.2k</span>
+                <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              </span>
             </button>
           </h3>
           <div className="acc__body" hidden={openIndex !== 2}>
             <p className="acc__line">
-              <span>Base, yearly</span>
-              <b>$58,200</b>
+              <span>Sep gross (144h)</span>
+              <b>$5,520</b>
             </p>
             <p className="acc__line">
-              <span>Next review</span>
-              <b>Jan 12</b>
+              <span>Hourly rate</span>
+              <b>$38/hr</b>
             </p>
           </div>
         </section>
 
         {/* Item 3: Benefits */}
         <section
-          className="acc__item"
+          className={`acc__item ${openIndex === 3 ? 'is-open' : ''}`}
           ref={(el) => {
             itemsRef.current[3] = el;
           }}
@@ -208,8 +213,16 @@ export function AccordionCard() {
               aria-expanded={openIndex === 3}
               onClick={() => toggleItem(3)}
             >
-              Benefits
-              <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              <span className="acc__lead">
+                <span className="acc__ico" aria-hidden="true">
+                  <Icon name="check" className="ico" aria-hidden="true" />
+                </span>
+                <span>Benefits</span>
+              </span>
+              <span className="acc__end">
+                <span className="acc__meta">Family</span>
+                <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              </span>
             </button>
           </h3>
           <div className="acc__body" hidden={openIndex !== 3}>
@@ -220,6 +233,44 @@ export function AccordionCard() {
             <p className="acc__line">
               <span>Learning budget</span>
               <b>$1,200</b>
+            </p>
+          </div>
+        </section>
+
+        {/* Item 4: Time off */}
+        <section
+          className={`acc__item ${openIndex === 4 ? 'is-open' : ''}`}
+          ref={(el) => {
+            itemsRef.current[4] = el;
+          }}
+        >
+          <h3>
+            <button
+              className="acc__head"
+              type="button"
+              aria-expanded={openIndex === 4}
+              onClick={() => toggleItem(4)}
+            >
+              <span className="acc__lead">
+                <span className="acc__ico" aria-hidden="true">
+                  <Icon name="alarm" className="ico" aria-hidden="true" />
+                </span>
+                <span>Time off</span>
+              </span>
+              <span className="acc__end">
+                <span className="acc__meta">18 days</span>
+                <Icon name="chev-d" className="ico acc__chev" aria-hidden="true" />
+              </span>
+            </button>
+          </h3>
+          <div className="acc__body" hidden={openIndex !== 4}>
+            <p className="acc__line">
+              <span>PTO remaining</span>
+              <b>18 / 25 days</b>
+            </p>
+            <p className="acc__line">
+              <span>Next holiday</span>
+              <b>Oct 12</b>
             </p>
           </div>
         </section>

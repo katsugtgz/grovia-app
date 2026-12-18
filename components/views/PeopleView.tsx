@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState, useMemo } from 'react';
-import gsap from 'gsap';
-import { Flip } from 'gsap/Flip';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $, isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
 import type { Person } from '@/lib/types';
@@ -10,11 +9,7 @@ import { PEOPLE_TEAMS } from '@/lib/validations';
 import { triggerToast } from '@/lib/toast';
 import { PeopleTable } from './people/PeopleTable';
 import { PeopleActionTray } from './people/PeopleActionTray';
-
-// Register Flip plugin
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(Flip);
-}
+import { PeopleSummaryStrip } from './people/PeopleSummaryStrip';
 
 export interface PeopleViewProps {
   active: boolean;
@@ -83,11 +78,13 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
 
     if (!isReducedMotion()) {
       const checkEl = e.currentTarget as HTMLElement;
-      gsap.fromTo(
-        checkEl,
-        { scale: 0.7 },
-        { scale: 1, duration: 0.35, ease: 'back.out(3)', clearProps: 'transform' }
-      );
+      void loadGsap().then((gsap) => {
+        gsap.fromTo(
+          checkEl,
+          { scale: 0.7 },
+          { scale: 1, duration: 0.35, ease: 'back.out(3)', clearProps: 'transform' }
+        );
+      });
     }
   };
 
@@ -96,19 +93,23 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
     if (!active || isReducedMotion() || !titleRef.current) return;
     const chars = titleRef.current.querySelectorAll('.split-ch');
     if (chars.length) {
-      gsap.fromTo(
-        chars,
-        { yPercent: 110 },
-        { yPercent: 0, duration: $(0.8), stagger: $(0.022), ease: 'power4.out' }
-      );
+      void loadGsap().then((gsap) => {
+        gsap.fromTo(
+          chars,
+          { yPercent: 110 },
+          { yPercent: 0, duration: $(0.8), stagger: $(0.022), ease: 'power4.out' }
+        );
+      });
     }
   }, [active]);
 
-  // Flip layout transition when filters or search change
-  const handleTeamFilter = (team: string) => {
+  // Flip layout transition when filters or search change (lazy-loads gsap/Flip on demand)
+  const handleTeamFilter = async (team: string) => {
     if (team === selectedTeam) return;
 
     if (!isReducedMotion() && tbodyRef.current) {
+      const [gsap, { Flip }] = await Promise.all([loadGsap(), import('gsap/Flip')]);
+      gsap.registerPlugin(Flip);
       const rows = tbodyRef.current.querySelectorAll('.trow');
       const state = Flip.getState(rows);
 
@@ -152,11 +153,13 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
       const row = (e.currentTarget as HTMLElement).closest('.trow');
       const check = row?.querySelector('.check');
       if (check) {
-        gsap.fromTo(
-          check,
-          { scale: 0.5 },
-          { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' }
-        );
+        void loadGsap().then((gsap) => {
+          gsap.fromTo(
+            check,
+            { scale: 0.5 },
+            { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' }
+          );
+        });
       }
     }
   };
@@ -229,19 +232,23 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
         </div>
 
         <div className="toolbar">
-          <label className="search" htmlFor="people-q">
-            <span className="sr-only">Search by name or role</span>
-            <Icon name="search" className="ico" aria-hidden="true" />
-            <input
-              id="people-q"
-              type="search"
-              aria-label="Search by name or role"
-              placeholder="Search by name or role"
-              autoComplete="off"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+          <search>
+            <label className="search" htmlFor="people-q">
+              <span className="sr-only">Search by name or role</span>
+              <Icon name="search" className="ico" aria-hidden="true" />
+              <input
+                id="people-q"
+                type="search"
+                aria-label="Search by name or role"
+                placeholder="Search by name or role"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+          </search>
 
           {onOpenInvite && (
             <button
@@ -257,6 +264,8 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
         </div>
       </div>
 
+      <PeopleSummaryStrip people={people} />
+
       <div className="people-controls">
         <div
           className="filters"
@@ -268,6 +277,7 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
             const isSelected = selectedTeam === team;
             const count = teamCounts[team] ?? 0;
             const label = team === 'all' ? 'All' : team;
+            const slug = team.toLowerCase();
 
             return (
               <button
@@ -278,6 +288,9 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
                 aria-pressed={isSelected}
                 onClick={() => handleTeamFilter(team)}
               >
+                {team !== 'all' && (
+                  <i className={`team-dot team-dot--${slug}`} aria-hidden="true" />
+                )}
                 {label} <span className="filter__n">{count}</span>
               </button>
             );
@@ -296,6 +309,7 @@ export function PeopleView({ active, people, onOpenInvite }: PeopleViewProps) {
       </div>
 
       <PeopleTable
+        active={active}
         tbodyRef={tbodyRef}
         filteredPeople={filteredPeople}
         selectedIds={selectedIds}

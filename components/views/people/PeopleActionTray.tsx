@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $, isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
 
@@ -38,45 +38,47 @@ export function PeopleActionTray({
     }
     prevHasSelectionRef.current = hasSelection;
 
-    gsap.killTweensOf(el);
-
     if (hasSelection) {
       wrap.hidden = false;
       el.hidden = false;
       if (isReducedMotion()) {
-        gsap.set(el, { clearProps: 'all' });
+        el.style.removeProperty('transform');
+        el.style.removeProperty('opacity');
         return;
       }
-      gsap.fromTo(
-        el,
-        { y: 6, opacity: 0 },
-        { y: 0, opacity: 1, duration: $(0.25), ease: 'power3.out', clearProps: 'transform,opacity' }
-      );
+      void loadGsap().then((gsap) => {
+        gsap.killTweensOf(el);
+        gsap.fromTo(
+          el,
+          { y: 6, opacity: 0 },
+          { y: 0, opacity: 1, duration: $(0.25), ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      });
     } else if (!el.hidden) {
       if (isReducedMotion()) {
         el.hidden = true;
         wrap.hidden = true;
-        gsap.set(el, { clearProps: 'all' });
+        el.style.removeProperty('transform');
+        el.style.removeProperty('opacity');
         return;
       }
-      gsap.to(el, {
-        y: 4,
-        opacity: 0,
-        duration: $(0.18),
-        ease: 'power2.in',
-        onComplete: () => {
-          el.hidden = true;
-          wrap.hidden = true;
-          gsap.set(el, { clearProps: 'all' });
-        },
+      void loadGsap().then((gsap) => {
+        gsap.killTweensOf(el);
+        gsap.to(el, {
+          y: 4,
+          opacity: 0,
+          duration: $(0.18),
+          ease: 'power2.in',
+          onComplete: () => {
+            el.hidden = true;
+            wrap.hidden = true;
+            gsap.set(el, { clearProps: 'all' });
+          },
+        });
       });
     } else {
       wrap.hidden = true;
     }
-
-    return () => {
-      gsap.killTweensOf(el);
-    };
   }, [hasSelection]);
 
   return (
@@ -108,12 +110,26 @@ export function PeopleActionTray({
             <Icon name="mail" className="ico" aria-hidden="true" />
             Message
           </button>
+          <span className="action-tray__sep" aria-hidden="true" />
           <button
             type="button"
-            className="action-tray__btn"
+            className="action-tray__btn action-tray__btn--warn"
             onClick={onArchive}
           >
-            <Icon name="x" className="ico" aria-hidden="true" />
+            <svg
+              className="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="4" rx="1.2" />
+              <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+              <path d="M10 13h4" />
+            </svg>
             Archive
           </button>
         </div>

@@ -9,7 +9,7 @@ export function LandingFeatures() {
         <div className="landing-section__lead">
           <span className="landing-eyebrow">Built for lean people teams</span>
           <h2 className="landing-section__title" id="landing-features-title">
-            Everything your workspace needs, structured in Bento clarity.
+            Everything your workspace needs, mapped for clarity.
           </h2>
         </div>
         <p className="landing-section__sub">
@@ -18,17 +18,29 @@ export function LandingFeatures() {
         </p>
       </div>
 
+      <div className="landing-transit-track" aria-hidden="true">
+        <div className="landing-transit-track__stop">
+          <span>01 Directory</span>
+        </div>
+        <div className="landing-transit-track__stop">
+          <span>02 Onboarding</span>
+        </div>
+        <div className="landing-transit-track__stop">
+          <span>03 Capacity</span>
+        </div>
+        <div className="landing-transit-track__stop">
+          <span>04 Payroll</span>
+        </div>
+      </div>
+
       <div className="landing-bento">
-        {LANDING_FEATURES.map((feature, idx) => (
+        {LANDING_FEATURES.map((feature) => (
           <article key={feature.id} className="card landing-feature-card" data-landing-reveal>
             <div className="landing-feature-card__body">
               <div className="landing-feature-card__top">
                 <div className="landing-ico-pill">
                   <Icon name={feature.icon} className="ico" aria-hidden="true" />
                 </div>
-                <span className="landing-feature-card__num" aria-hidden="true">
-                  0{idx + 1}
-                </span>
               </div>
               <div>
                 <h3 className="landing-feature-card__title">{feature.title}</h3>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $ } from '@/lib/motion';
 
 export function ToastNotification() {
@@ -15,20 +15,21 @@ export function ToastNotification() {
       if (!el) return;
 
       el.textContent = message;
-      gsap.killTweensOf(el);
-
-      gsap
-        .timeline()
-        .fromTo(
-          el,
-          { opacity: 0, y: 18, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: $(0.45), ease: 'back.out(1.8)' }
-        )
-        .to(
-          el,
-          { opacity: 0, y: 10, duration: $(0.3), ease: 'power2.in' },
-          '+=2.2'
-        );
+      void loadGsap().then((gsap) => {
+        gsap.killTweensOf(el);
+        gsap
+          .timeline()
+          .fromTo(
+            el,
+            { opacity: 0, y: 18, scale: 0.96 },
+            { opacity: 1, y: 0, scale: 1, duration: $(0.45), ease: 'back.out(1.8)' }
+          )
+          .to(
+            el,
+            { opacity: 0, y: 10, duration: $(0.3), ease: 'power2.in' },
+            '+=2.2'
+          );
+      });
     };
 
     window.addEventListener('grovia:toast', handleToast);

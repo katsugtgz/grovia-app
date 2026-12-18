@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  htmlLimitedBots: /.*/,
   experimental: {
     // Next 15 drops the whole chunk that crosses this global middleware cap.
     // Leave room above the 64 KiB handler cap for Bun's 512 KiB socket reads

@@ -49,6 +49,10 @@ export function LandingHeader() {
       const visibility = new Map<string, { intersecting: boolean; ratio: number }>();
 
       const pickMostVisible = () => {
+        if (window.scrollY < 160 && !parseLandingHash(window.location.hash)) {
+          setActiveSection(null);
+          return;
+        }
         let topId: string | null = null;
         let topRatio = 0;
         for (const [id, state] of visibility) {
@@ -105,14 +109,17 @@ export function LandingHeader() {
             </a>
           );
         })}
+        <Link className="landing__nav-link landing__nav-link--mobile-signin" href="/login">
+          Sign in
+        </Link>
       </nav>
 
       <div className="landing__actions">
-        <Link className="landing-ghost-btn" href="/login">
+        <Link className="landing-ghost-btn landing__signin-nav" href="/login">
           <Icon name="key" className="ico" aria-hidden="true" />
           Sign in
         </Link>
-        <Link className="dark-btn" href="/workspace" prefetch={false}>
+        <Link className="landing-tonal-btn" href="/workspace" prefetch={false}>
           Open workspace
           <Icon name="arrow-ur" className="ico" aria-hidden="true" />
         </Link>

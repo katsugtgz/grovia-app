@@ -8,12 +8,14 @@ import { submitLogoutRequest } from './header-helpers';
 export interface HeaderProfileMenuProps {
   user?: AuthUser;
   onLogout?: () => void | Promise<void>;
+  onOpenSettings?: () => void;
   defaultProfileOpen?: boolean;
 }
 
 export function HeaderProfileMenu({
   user,
   onLogout,
+  onOpenSettings,
   defaultProfileOpen = false,
 }: HeaderProfileMenuProps) {
   const profileWrapRef = useRef<HTMLDivElement>(null);
@@ -100,6 +102,12 @@ export function HeaderProfileMenu({
 
   const displayName = user?.name || 'Alex Rivera';
   const displayEmail = user?.email || 'admin@grovia.io';
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('') || 'AR';
 
   return (
     <div className="profile-menu-wrap" ref={profileWrapRef} onBlur={handleBlur}>
@@ -126,35 +134,76 @@ export function HeaderProfileMenu({
         aria-label="Account menu"
         hidden={!isProfileOpen}
       >
+        <span className="profile-menu__caret" aria-hidden="true" />
         <div className="profile-menu__user">
-          <div className="profile-menu__head-row">
-            <strong className="profile-menu__name" data-profile-name>
-              {displayName}
-            </strong>
-            {user?.role ? (
-              <span className="profile-menu__role">{user.role}</span>
-            ) : null}
+          <div className="profile-menu__identity">
+            <span className="profile-menu__avatar" aria-hidden="true">
+              {initials}
+            </span>
+            <div className="profile-menu__meta">
+              <div className="profile-menu__head-row">
+                <strong className="profile-menu__name" data-profile-name>
+                  {displayName}
+                </strong>
+                {user?.role ? (
+                  <span className="profile-menu__role">{user.role}</span>
+                ) : null}
+              </div>
+              <span className="profile-menu__email" data-profile-email>
+                {displayEmail}
+              </span>
+            </div>
           </div>
-          <span className="profile-menu__email" data-profile-email>
-            {displayEmail}
-          </span>
         </div>
-        {logoutError ? (
-          <p className="field__error" role="alert">
-            {logoutError}
-          </p>
-        ) : null}
-        <button
-          ref={signOutBtnRef}
-          className="profile-menu__logout"
-          type="button"
-          id="sign-out-btn"
-          role="menuitem"
-          disabled={isLoggingOut}
-          onClick={handleSignOut}
-        >
-          {isLoggingOut ? 'Signing out...' : 'Sign out'}
-        </button>
+        <div className="profile-menu__actions">
+          {onOpenSettings ? (
+            <button
+              className="profile-menu__item"
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsProfileOpen(false);
+                onOpenSettings();
+              }}
+            >
+              <Icon name="gear" className="ico" aria-hidden="true" />
+              <span className="profile-menu__item-label">Workspace settings</span>
+            </button>
+          ) : null}
+          {logoutError ? (
+            <p className="field__error" role="alert">
+              {logoutError}
+            </p>
+          ) : null}
+          <span className="profile-menu__divider" aria-hidden="true" />
+          <button
+            ref={signOutBtnRef}
+            className="profile-menu__logout"
+            type="button"
+            id="sign-out-btn"
+            role="menuitem"
+            disabled={isLoggingOut}
+            onClick={handleSignOut}
+          >
+            <svg
+              className="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span className="profile-menu__item-label">
+              {isLoggingOut ? 'Signing out...' : 'Sign out'}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   );

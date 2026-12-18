@@ -21,9 +21,14 @@ export function PayrollRoster({
     <aside className="card card--roster" data-card>
       <div className="roster__head">
         <h2 className="card__title">Team</h2>
-        <span className="roster__count">
-          {people.length} {people.length === 1 ? 'person' : 'people'}
-        </span>
+        <div className="roster__head-meta">
+          <span className="roster__swipe-cue" aria-hidden="true">
+            Swipe ›
+          </span>
+          <span className="roster__count">
+            {people.length} {people.length === 1 ? 'person' : 'people'}
+          </span>
+        </div>
       </div>
       <ul
         className="roster"
@@ -61,6 +66,45 @@ export function PayrollRoster({
           );
         })}
       </ul>
+
+      <div className="roster__summary" aria-label="Payroll cycle summary">
+        <div className="roster__summary-row">
+          <span className="roster__summary-kicker">Cycle status</span>
+          <span className="roster__status-pill">
+            <i className="landing-live-badge__dot" aria-hidden="true" />
+            In review
+          </span>
+        </div>
+        <div className="roster__progress">
+          <div className="roster__progress-meta">
+            <span>Timesheets approved</span>
+            <b>
+              {people.length} / {people.length}
+            </b>
+          </div>
+          <span className="roster__progress-bar" aria-hidden="true">
+            <i />
+          </span>
+        </div>
+        <dl className="roster__summary-grid">
+          <div>
+            <dt>Period</dt>
+            <dd>Sep 2026</dd>
+          </div>
+          <div>
+            <dt>Payout date</dt>
+            <dd>Sep 30</dd>
+          </div>
+          <div>
+            <dt>Batch scope</dt>
+            <dd>Active cycle</dd>
+          </div>
+          <div>
+            <dt>Batch docs</dt>
+            <dd>{people.length * 2} PDFs</dd>
+          </div>
+        </dl>
+      </div>
     </aside>
   );
 }

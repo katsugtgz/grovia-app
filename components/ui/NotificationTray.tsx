@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $ } from '@/lib/motion';
 import type { Person } from '@/lib/types';
 import { DEFAULT_AVATAR_COLOR } from '@/lib/data';
@@ -11,6 +11,7 @@ import { no } from '@/lib/template-core';
 export interface NotificationTrayProps {
   isOpen: boolean;
   onClose: () => void;
+  onMarkAllRead?: () => void;
   unreadCount?: number;
   people?: Person[];
 }
@@ -21,21 +22,21 @@ const NOTIFICATION_ITEMS = [
     fallbackId: 'notif-1',
     fallbackName: 'Team member',
     action: 'accepted the offer',
-    time: '2 min ago',
+    time: 'Today, 09:15',
   },
   {
     personId: '2',
     fallbackId: 'notif-2',
     fallbackName: 'Team member',
     action: 'booked Friday off',
-    time: '1 h ago',
+    time: '1h ago',
   },
   {
     personId: '3',
     fallbackId: 'notif-3',
     fallbackName: 'Team member',
     action: 'finished access setup',
-    time: '3 h ago',
+    time: '3h ago',
   },
 ] as const;
 
@@ -44,6 +45,7 @@ const EMPTY_PEOPLE: Person[] = [];
 export function NotificationTray({
   isOpen,
   onClose,
+  onMarkAllRead,
   unreadCount = 0,
   people = EMPTY_PEOPLE,
 }: NotificationTrayProps) {
@@ -56,38 +58,42 @@ export function NotificationTray({
     if (isOpen) {
       tray.hidden = false;
       const items = tray.querySelectorAll('.tray__list li');
-      gsap.fromTo(
-        tray,
-        { opacity: 0, y: -10, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: $(0.45), ease: 'back.out(1.6)' }
-      );
-      if (items.length) {
+      void loadGsap().then((gsap) => {
         gsap.fromTo(
-          items,
-          { opacity: 0, x: 14 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: $(0.4),
-            stagger: $(0.06),
-            delay: $(0.1),
-            ease: 'power3.out',
-            clearProps: 'all',
-          }
+          tray,
+          { opacity: 0, y: -10, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: $(0.45), ease: 'back.out(1.6)' }
         );
-      }
+        if (items.length) {
+          gsap.fromTo(
+            items,
+            { opacity: 0, x: 14 },
+            {
+              opacity: 1,
+              x: 0,
+              duration: $(0.4),
+              stagger: $(0.06),
+              delay: $(0.1),
+              ease: 'power3.out',
+              clearProps: 'all',
+            }
+          );
+        }
+      });
     } else {
       if (!tray.hidden) {
-        gsap.to(tray, {
-          opacity: 0,
-          y: -6,
-          scale: 0.97,
-          duration: $(0.2),
-          ease: 'power2.in',
-          onComplete: () => {
-            tray.hidden = true;
-            gsap.set(tray, { clearProps: 'all' });
-          },
+        void loadGsap().then((gsap) => {
+          gsap.to(tray, {
+            opacity: 0,
+            y: -6,
+            scale: 0.97,
+            duration: $(0.2),
+            ease: 'power2.in',
+            onComplete: () => {
+              tray.hidden = true;
+              gsap.set(tray, { clearProps: 'all' });
+            },
+          });
         });
       }
     }
@@ -129,17 +135,34 @@ export function NotificationTray({
       aria-label="Notifications"
       hidden={!isOpen}
     >
+      <span className="tray__caret" aria-hidden="true" />
       <header className="tray__head">
-        <h2>Notifications</h2>
-        <button
-          className="icon-btn icon-btn--ghost"
-          type="button"
-          id="tray-close"
-          aria-label="Close notifications"
-          onClick={onClose}
-        >
-          <Icon name="x" className="ico" aria-hidden="true" />
-        </button>
+        <div className="tray__title-group">
+          <h2>Notifications</h2>
+          {unreadCount > 0 && (
+            <span className="tray__count">{unreadCount} new</span>
+          )}
+        </div>
+        <div className="tray__head-actions">
+          {unreadCount > 0 && onMarkAllRead && (
+            <button
+              type="button"
+              className="tray__mark-read"
+              onClick={onMarkAllRead}
+            >
+              Mark all read
+            </button>
+          )}
+          <button
+            className="icon-btn icon-btn--ghost"
+            type="button"
+            id="tray-close"
+            aria-label="Close notifications"
+            onClick={onClose}
+          >
+            <Icon name="x" className="ico" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <ul className="tray__list">
@@ -156,10 +179,12 @@ export function NotificationTray({
                 className="avatar"
                 style={{ '--av': av } as React.CSSProperties}
                 aria-hidden="true"
-                dangerouslySetInnerHTML={{ __html: no(person?.look, av) }}
+                dangerouslySetInnerHTML={isOpen ? { __html: no(person?.look, av) } : undefined}
               />
-              <p>
-                <b>{name}</b> {action}
+              <p className="tray__msg">
+                <span className="tray__line">
+                  <b>{name}</b> {action}
+                </span>
                 <small>{time}</small>
               </p>
               {isUnread && <span className="tray__dot" role="img" aria-label="Unread" />}
@@ -167,6 +192,10 @@ export function NotificationTray({
           );
         })}
       </ul>
+      <div className="tray__foot">
+        <span>Recent workspace activity</span>
+        <span className="tray__foot-time">Updated 2:42 pm</span>
+      </div>
     </div>
   );
 }

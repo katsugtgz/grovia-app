@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useRef, useEffect, useState, useTransition } from 'react';
-import gsap from 'gsap';
-import { isReducedMotion } from '@/lib/motion';
+import React, { useState, useTransition } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { triggerToast } from '@/lib/toast';
 import type { RoiResponse } from '@/lib/types';
+import { RoiSparkline } from './RoiSparkline';
 
 const INITIAL_ROI: RoiResponse = {
   currentMonthlyRevenue: 106250,
@@ -22,7 +21,6 @@ export interface GrowthRoiCardProps {
 }
 
 export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
-  const cardRef = useRef<HTMLElement>(null);
   const [traffic, setTraffic] = useState<number>(50000);
   const [conversionRate, setConversionRate] = useState<number>(2.5);
   const [aov, setAov] = useState<number>(85);
@@ -73,127 +71,169 @@ export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
     triggerToast('ROI model recalculated');
   };
 
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-
-    const handlePointerEnter = () => {
-      if (!isReducedMotion()) {
-        gsap.to(card, { y: -3, duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
-      }
-    };
-
-    const handlePointerLeave = () => {
-      if (!isReducedMotion()) {
-        gsap.to(card, { y: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-      }
-    };
-
-    card.addEventListener('pointerenter', handlePointerEnter);
-    card.addEventListener('pointerleave', handlePointerLeave);
-    return () => {
-      card.removeEventListener('pointerenter', handlePointerEnter);
-      card.removeEventListener('pointerleave', handlePointerLeave);
-    };
-  }, []);
+  const handleReset = () => {
+    setTraffic(50000);
+    setConversionRate(2.5);
+    setAov(85);
+    setRoiData(INITIAL_ROI);
+    triggerToast('Reset to Q3 baseline');
+  };
 
   return (
-    <article className="card card--roi" data-card ref={cardRef}>
+    <article className="card card--roi" data-card>
       <div className="roi__layout">
         <form className="roi-form" onSubmit={handleSubmit}>
           <header className="roi__head">
             <div>
-              <h2 className="card__title">Growth &amp; ROI Model</h2>
+              <h2 className="card__title">Onboarding Ramp &amp; Output Model</h2>
               <p className="roi__sub">
-                Estimate annual revenue lift from faster hiring and onboarding ramp times.
+                Forecast monthly capacity value unlocked across a 250-seat org rollout.
               </p>
             </div>
             <span className="roi__badge">
-              {roiData?.projectedRoiMultiple || '4.2x'} ROI
+              1.35× ramp lift
             </span>
           </header>
+
+          <div className="roi__assumptions" aria-label="Model assumptions">
+            <span className="roi__assumption">
+              <span className="roi__assumption-dot" aria-hidden="true" />
+              35% faster Day-1 ramp
+            </span>
+            <span className="roi__assumption">
+              <span className="roi__assumption-dot" aria-hidden="true" />
+              +0.88 pts efficiency gain
+            </span>
+            <span className="roi__assumption">
+              <span className="roi__assumption-dot" aria-hidden="true" />
+              6-month runway forecast
+            </span>
+          </div>
 
           <div className="roi__inputs">
             <div className="field">
               <label htmlFor="roi-traffic" className="field__label">
-                Monthly Traffic
+                Monthly team hours
               </label>
-              <input
-                id="roi-traffic"
-                type="number"
-                className="field__input roi__input"
-                value={traffic}
-                min={100}
-                max={10000000}
-                onChange={(e) => {
-                  const val = e.target.valueAsNumber;
-                  if (!Number.isNaN(val) && Number.isFinite(val)) setTraffic(val);
-                }}
-              />
+              <div className="field__adorn">
+                <input
+                  id="roi-traffic"
+                  type="text"
+                  inputMode="numeric"
+                  className="field__input roi__input"
+                  value={traffic.toLocaleString('en-US')}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '');
+                    const val = Number(digits);
+                    if (digits && Number.isFinite(val)) {
+                      setTraffic(Math.min(10000000, Math.max(100, val)));
+                    }
+                  }}
+                />
+                <span className="field__suffix" aria-hidden="true">hrs</span>
+              </div>
             </div>
 
             <div className="field">
               <label htmlFor="roi-conv" className="field__label">
-                Conversion (%)
+                Baseline ramp gain
               </label>
-              <input
-                id="roi-conv"
-                type="number"
-                step="0.1"
-                className="field__input roi__input"
-                value={conversionRate}
-                min={0.1}
-                max={100}
-                onChange={(e) => {
-                  const val = e.target.valueAsNumber;
-                  if (!Number.isNaN(val) && Number.isFinite(val)) setConversionRate(val);
-                }}
-              />
+              <div className="field__adorn">
+                <input
+                  id="roi-conv"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  className="field__input roi__input"
+                  value={conversionRate}
+                  min={0.1}
+                  max={100}
+                  onChange={(e) => {
+                    const val = e.target.valueAsNumber;
+                    if (!Number.isNaN(val) && Number.isFinite(val)) setConversionRate(val);
+                  }}
+                />
+                <span className="field__suffix" aria-hidden="true">%</span>
+              </div>
             </div>
 
             <div className="field">
               <label htmlFor="roi-aov" className="field__label">
-                Avg Order ($)
+                Blended hourly rate
               </label>
-              <input
-                id="roi-aov"
-                type="number"
-                className="field__input roi__input"
-                value={aov}
-                min={1}
-                max={100000}
-                onChange={(e) => {
-                  const val = e.target.valueAsNumber;
-                  if (!Number.isNaN(val) && Number.isFinite(val)) setAov(val);
-                }}
-              />
+              <div className="field__adorn">
+                <input
+                  id="roi-aov"
+                  type="number"
+                  inputMode="numeric"
+                  className="field__input roi__input"
+                  value={aov}
+                  min={1}
+                  max={100000}
+                  onChange={(e) => {
+                    const val = e.target.valueAsNumber;
+                    if (!Number.isNaN(val) && Number.isFinite(val)) setAov(val);
+                  }}
+                />
+                <span className="field__suffix" aria-hidden="true">$/hr</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="roi__impact-row" aria-label="Estimated operational impact">
+            <div className="roi__impact-item">
+              <span>Monthly output lift</span>
+              <strong>
+                +${Math.round(roiData.incrementalMonthlyRevenue).toLocaleString('en-US')}
+              </strong>
+            </div>
+            <div className="roi__impact-item">
+              <span>Projected ramp gain</span>
+              <strong>{roiData.projectedConversionRate.toFixed(2)}%</strong>
+            </div>
+            <div className="roi__impact-item">
+              <span>Estimated payback</span>
+              <strong>2.8 mo</strong>
             </div>
           </div>
 
           <div className="roi__actions">
-            <button
-              className="dark-btn magnetic roi__btn"
-              type="submit"
-              disabled={isLoading}
-            >
-              <Icon name="bolt" className="ico" aria-hidden="true" />
-              <span>{isLoading ? 'Computing...' : 'Recalculate'}</span>
-            </button>
-            <button
-              id="book-demo-btn"
-              className="chip-btn roi__btn"
-              type="button"
-              onClick={() => {
-                if (onOpenDemo) {
-                  onOpenDemo();
-                } else if (typeof window !== 'undefined') {
-                  window.dispatchEvent(new CustomEvent('grovia:open-demo'));
-                }
-              }}
-            >
-              <span>Book a demo</span>
-              <Icon name="chev-r" className="ico" aria-hidden="true" />
-            </button>
+            <div className="roi__btn-group">
+              <button
+                className="dark-btn magnetic roi__btn"
+                type="submit"
+                disabled={isLoading}
+              >
+                <Icon name="bolt" className="ico" aria-hidden="true" />
+                <span>{isLoading ? 'Computing...' : 'Recalculate'}</span>
+              </button>
+              <button
+                className="chip-btn roi__btn"
+                type="button"
+                onClick={handleReset}
+              >
+                <span>Reset baseline</span>
+              </button>
+            </div>
+            <div className="roi__meta-links">
+              <span className="roi__footnote">Live Q3 baseline · 1.35× lift</span>
+              <span className="roi__meta-dot" aria-hidden="true">·</span>
+              <button
+                id="book-demo-btn"
+                className="roi__inline-link"
+                type="button"
+                onClick={() => {
+                  if (onOpenDemo) {
+                    onOpenDemo();
+                  } else if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('grovia:open-demo'));
+                  }
+                }}
+              >
+                Book a demo
+                <Icon name="arrow-ur" className="ico" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </form>
 
@@ -202,13 +242,17 @@ export function GrowthRoiCard({ onOpenDemo }: GrowthRoiCardProps) {
             <div className="roi__summary-top">
               <span className="roi__summary-kicker">Projected Annual Gain</span>
               <span className="roi__summary-pill">
-                {roiData.projectedConversionRate.toFixed(2)}% target conv.
+                +{Math.max(0, roiData.projectedConversionRate - conversionRate).toFixed(2)} pts lift
               </span>
             </div>
             <p className="roi__gain">
               +${Math.round(roiData.incrementalAnnualGain).toLocaleString('en-US')}
               <span>/yr</span>
             </p>
+            <RoiSparkline
+              currentMonthly={roiData.currentMonthlyRevenue}
+              projectedMonthly={roiData.projectedMonthlyRevenue}
+            />
             <dl className="roi__metrics">
               <div>
                 <dt>Current monthly</dt>

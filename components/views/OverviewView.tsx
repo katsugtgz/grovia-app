@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import { $, isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
 import { ProfileCard } from '@/components/cards/ProfileCard';
@@ -36,7 +36,14 @@ export function OverviewView({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const prevStateRef = useRef({ active, greetingName });
 
-  const greetingText = `Good morning, ${greetingName}`;
+  const greetingText = `Good afternoon, ${greetingName}`;
+  const rosterTotal = people.length || 10;
+  const onboardingTotal = people.length
+    ? people.filter((p) => p.status === 'New' || p.status === 'Invited').length
+    : 2;
+  const payrollTotal = people.length
+    ? Math.min(6, people.filter((p) => p.status !== 'Away' && p.status !== 'On leave').length)
+    : 6;
 
   // Character split animation on active/greeting change after initial SSR paint
   useEffect(() => {
@@ -48,19 +55,20 @@ export function OverviewView({
     }
     if (!active || isReducedMotion() || !titleRef.current) return;
 
-    const chars = titleRef.current.querySelectorAll('.split-ch');
-    if (chars.length) {
+    const titleEl = titleRef.current;
+    void loadGsap().then((gsap) => {
       gsap.fromTo(
-        chars,
-        { yPercent: 110 },
+        titleEl,
+        { y: 10, opacity: 0.72 },
         {
-          yPercent: 0,
-          duration: $(0.9),
-          stagger: $(0.025),
-          ease: 'power4.out',
+          y: 0,
+          opacity: 1,
+          duration: $(0.45),
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
         }
       );
-    }
+    });
   }, [active, greetingName]);
 
   return (
@@ -74,34 +82,43 @@ export function OverviewView({
       <div id="overview" tabIndex={-1} className="sr-only" />
 
       <div className="hello">
-        <h1
-          ref={titleRef}
-          className="hello__title"
-          data-split
-          aria-label={greetingText}
-        >
-          {greetingText.split(' ').map((word, wIdx) => (
-            <span
-              key={`word-${wIdx}`}
-              className="split-line"
-              aria-hidden="true"
+        <div className="hello__top">
+          <div className="hello__title-wrap">
+            <h1
+              ref={titleRef}
+              className="hello__title"
+              data-split
             >
-              {[...word].map((ch, chIdx) => (
-                <span key={`ch-${wIdx}-${chIdx}`} className="split-ch">
-                  {ch}
-                </span>
-              ))}
-              {wIdx < greetingText.split(' ').length - 1 && (
-                <span className="split-ch"> </span>
-              )}
+              {greetingText}
+            </h1>
+            <p className="view__subtitle">
+              Tue Sep 29 · Q3 workspace overview
+            </p>
+          </div>
+
+          <div className="hello__badge-row">
+            <span className="hello__status-pill">
+              <span className="landing-live-badge__dot" aria-hidden="true" />
+              Q3 operations · Live workspace
             </span>
-          ))}
-        </h1>
+          </div>
+        </div>
 
         <div className="hello__row">
           <div className="rail" aria-label="Hiring pipeline this quarter">
+            <div className="rail__stacked" aria-hidden="true">
+              <span className="rail__seg rail__seg--ink" style={{ flex: 17 }} />
+              <span className="rail__seg rail__seg--honey" style={{ flex: 15 }} />
+              <span className="rail__seg rail__seg--hatch" style={{ flex: 56 }} />
+              <span className="rail__seg rail__seg--line" style={{ flex: 12 }} />
+            </div>
+
             <div className="seg seg--ink" style={{ '--w': 17 } as React.CSSProperties}>
-              <span className="seg__label">Interviews</span>
+              <span className="seg__label">
+                <i className="seg__dot seg__dot--ink" aria-hidden="true" />
+                <span>Interviews</span>
+                <b className="seg__pct-mobile">17%</b>
+              </span>
               <span className="seg__bar">
                 <i className="seg__fill" data-fill />
                 <b className="seg__num" data-count="17" data-suffix="%">
@@ -111,7 +128,11 @@ export function OverviewView({
             </div>
 
             <div className="seg seg--honey" style={{ '--w': 15 } as React.CSSProperties}>
-              <span className="seg__label">Hired</span>
+              <span className="seg__label">
+                <i className="seg__dot seg__dot--honey" aria-hidden="true" />
+                <span>Hired</span>
+                <b className="seg__pct-mobile">15%</b>
+              </span>
               <span className="seg__bar">
                 <i className="seg__fill" data-fill />
                 <b className="seg__num" data-count="15" data-suffix="%">
@@ -121,7 +142,11 @@ export function OverviewView({
             </div>
 
             <div className="seg seg--hatch" style={{ '--w': 56 } as React.CSSProperties}>
-              <span className="seg__label">Project time</span>
+              <span className="seg__label">
+                <i className="seg__dot seg__dot--hatch" aria-hidden="true" />
+                <span>Project time</span>
+                <b className="seg__pct-mobile">56%</b>
+              </span>
               <span className="seg__bar">
                 <i className="seg__fill" data-fill>
                   <i className="seg__stripes" />
@@ -133,7 +158,11 @@ export function OverviewView({
             </div>
 
             <div className="seg seg--line" style={{ '--w': 12 } as React.CSSProperties}>
-              <span className="seg__label">Output</span>
+              <span className="seg__label">
+                <i className="seg__dot seg__dot--line" aria-hidden="true" />
+                <span>Output</span>
+                <b className="seg__pct-mobile">12%</b>
+              </span>
               <span className="seg__bar">
                 <i className="seg__fill" data-fill />
                 <b className="seg__num" data-count="12" data-suffix="%">
@@ -146,29 +175,35 @@ export function OverviewView({
           <dl className="stats">
             <div className="stat">
               <dt className="stat__lab">
-                <Icon name="users" className="ico" aria-hidden="true" />
-                Team
+                <span className="stat__ico" aria-hidden="true">
+                  <Icon name="users" className="ico" aria-hidden="true" />
+                </span>
+                People
               </dt>
-              <dd className="stat__num" data-count="84">
-                84
+              <dd className="stat__num" data-count={String(rosterTotal)}>
+                {rosterTotal}
               </dd>
             </div>
             <div className="stat">
               <dt className="stat__lab">
-                <Icon name="user-plus" className="ico" aria-hidden="true" />
-                Hiring
+                <span className="stat__ico" aria-hidden="true">
+                  <Icon name="user-plus" className="ico" aria-hidden="true" />
+                </span>
+                New hires
               </dt>
-              <dd className="stat__num" data-count="37">
-                37
+              <dd className="stat__num" data-count={String(onboardingTotal)}>
+                {onboardingTotal}
               </dd>
             </div>
             <div className="stat">
               <dt className="stat__lab">
-                <Icon name="laptop" className="ico" aria-hidden="true" />
-                Projects
+                <span className="stat__ico" aria-hidden="true">
+                  <Icon name="doc" className="ico" aria-hidden="true" />
+                </span>
+                Payroll
               </dt>
-              <dd className="stat__num" data-count="212">
-                212
+              <dd className="stat__num" data-count={String(payrollTotal)}>
+                {payrollTotal}
               </dd>
             </div>
           </dl>

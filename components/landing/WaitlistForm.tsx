@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
+import { shakeElement } from '@/lib/shake';
 import {
   submitWaitlistRequest,
   validateWaitlistInput,
@@ -21,15 +20,6 @@ interface WaitlistConfirmation {
   position: number;
   message: string;
   email: string;
-}
-
-function shakeElement(el: HTMLElement | null) {
-  if (!el || isReducedMotion()) return;
-  gsap.fromTo(
-    el,
-    { x: 0 },
-    { keyframes: { x: [0, -6, 6, -3, 3, 0] }, duration: 0.35, clearProps: 'transform' }
-  );
 }
 
 export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }: WaitlistFormProps) {
@@ -157,11 +147,28 @@ export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }:
           </li>
           <li className="landing-tier__item">
             <span className="landing-tier__check" aria-hidden="true">
-              <Icon name="chat" className="ico" aria-hidden="true" />
+              <Icon name="check" className="ico" aria-hidden="true" />
             </span>
             <span>Direct rollout guidance for teams of 10+</span>
           </li>
         </ul>
+
+        <ol className="landing-waitlist__steps" aria-label="Onboarding rollout timeline">
+          <li className="is-active">
+            <span className="landing-waitlist__step-num">01</span>
+            <span>Reserve</span>
+          </li>
+          <li className="landing-waitlist__step-wire" aria-hidden="true" />
+          <li>
+            <span className="landing-waitlist__step-num">02</span>
+            <span>Cohort invite</span>
+          </li>
+          <li className="landing-waitlist__step-wire" aria-hidden="true" />
+          <li>
+            <span className="landing-waitlist__step-num">03</span>
+            <span>Assisted setup</span>
+          </li>
+        </ol>
 
         <div className="landing-waitlist__footnote">
           <span className="landing-waitlist__cohort">Next cohort opening</span>
@@ -193,7 +200,7 @@ export function WaitlistForm({ teamSize: controlledTeamSize, onTeamSizeChange }:
             <div className="landing-waitlist__form-head">
               <h3 className="landing-feature-card__title">Request workspace access</h3>
               <p className="landing-feature-card__desc">
-                Selected tier size updates automatically when choosing a plan above.
+                Team size updates automatically when you select a plan above.
               </p>
             </div>
             <WaitlistFields

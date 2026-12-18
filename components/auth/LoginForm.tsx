@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { $, isReducedMotion } from '@/lib/motion';
 import { Icon } from '@/components/ui/Icon';
+import { shakeElement } from '@/lib/shake';
 import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASS } from '@/lib/demo-credentials';
+import { AuthTransitPanel } from './AuthTransitPanel';
+import { LoginDemoBox } from './LoginDemoBox';
 import {
   resolveSafeNext,
   submitLoginRequest,
@@ -38,45 +39,17 @@ export function LoginForm({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showResetHint, setShowResetHint] = useState(false);
+  const [demoFilled, setDemoFilled] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card || isReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        card,
-        { y: 18 },
-        {
-          y: 0,
-          duration: $(0.55),
-          ease: 'power3.out',
-          clearProps: 'transform',
-        }
-      );
-    }, card);
-
-    return () => {
-      ctx.revert();
-    };
-  }, []);
-
-  const shakeElement = (el: HTMLElement | null) => {
-    if (!el || isReducedMotion()) return;
-    gsap.fromTo(
-      el,
-      { x: 0 },
-      { keyframes: { x: [0, -6, 6, -3, 3, 0] }, duration: 0.35, clearProps: 'transform' }
-    );
-  };
 
   const handleUseDemo = () => {
     if (!showDemoCredentials) return;
     setEmail(DEMO_ADMIN_EMAIL);
     setPassword(DEMO_ADMIN_PASS);
+    setDemoFilled(true);
     setFieldErrors({});
     setFormError(null);
   };
@@ -147,59 +120,11 @@ export function LoginForm({
 
       <div className="auth-stage">
         <div className="auth-layout">
-          <aside className="card auth-aside" aria-label="Workspace highlights">
-            <div className="auth-aside__top">
-              <span className="auth-aside__badge">
-                <span className="landing-live-badge__dot" aria-hidden="true" />
-                Protected session
-              </span>
-              <h2 className="auth-aside__title">
-                Calm operations for modern people teams.
-              </h2>
-              <p className="auth-aside__copy">
-                Sign in to manage team onboarding checklists, track daily focus capacity, and
-                verify monthly payroll summaries in one unified Bento workspace.
-              </p>
-            </div>
-
-            <ul className="auth-aside__list">
-              <li>
-                <span className="auth-aside__ico" aria-hidden="true">
-                  <Icon name="users" className="ico" aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Role-gated directory</strong>
-                  <span>Searchable roster with team filters and bulk exports.</span>
-                </div>
-              </li>
-              <li>
-                <span className="auth-aside__ico" aria-hidden="true">
-                  <Icon name="alarm" className="ico" aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Live workday pacing</strong>
-                  <span>Interactive time dial, weekly focus bars, and calendar sync.</span>
-                </div>
-              </li>
-              <li>
-                <span className="auth-aside__ico" aria-hidden="true">
-                  <Icon name="doc" className="ico" aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Audit-ready payroll</strong>
-                  <span>Timesheet breakdowns and instant PDF contract &amp; payslip exports.</span>
-                </div>
-              </li>
-            </ul>
-
-            <p className="auth-aside__foot">
-              Signed HTTP-only session cookie · Zero client-side secret storage
-            </p>
-          </aside>
+          <AuthTransitPanel />
 
           <article className="card auth-card" ref={cardRef}>
             <div className="auth-card__head">
-              <span className="landing-eyebrow">
+              <span className="landing-eyebrow auth-card__eyebrow">
                 <Icon name="key" className="ico" aria-hidden="true" />
                 Workspace access
               </span>
@@ -220,26 +145,35 @@ export function LoginForm({
                 <label className="field__label" htmlFor="login-email">
                   Work email
                 </label>
-                <input
-                  id="login-email"
-                  ref={emailInputRef}
-                  className="field__input"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  maxLength={255}
-                  required
-                  placeholder="name@company.com"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (fieldErrors.email) {
-                      setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                    }
-                  }}
-                  aria-invalid={!!fieldErrors.email}
-                  aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-                />
+                <div className="field__control">
+                  <span className="field__icon" aria-hidden="true">
+                    <Icon name="mail" className="ico" aria-hidden="true" />
+                  </span>
+                  <input
+                    id="login-email"
+                    ref={emailInputRef}
+                    className="field__input field__input--icon"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    maxLength={255}
+                    required
+                    placeholder="name@company.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setDemoFilled(false);
+                      if (fieldErrors.email) {
+                        setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                      }
+                    }}
+                    aria-invalid={!!fieldErrors.email}
+                    aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
+                  />
+                </div>
                 <span className="field__error" id="login-email-error">
                   {fieldErrors.email ?? ''}
                 </span>
@@ -252,7 +186,42 @@ export function LoginForm({
                   </label>
                   <button
                     type="button"
-                    className="field__toggle"
+                    className="field__assist-link"
+                    aria-expanded={showResetHint}
+                    onClick={() => setShowResetHint((prev) => !prev)}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="field__control">
+                  <span className="field__icon" aria-hidden="true">
+                    <Icon name="key" className="ico" aria-hidden="true" />
+                  </span>
+                  <input
+                    id="login-password"
+                    ref={passwordInputRef}
+                    className="field__input field__input--icon field__input--has-toggle"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    enterKeyHint="done"
+                    maxLength={1000}
+                    required
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setDemoFilled(false);
+                      if (fieldErrors.password) {
+                        setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                      }
+                    }}
+                    aria-invalid={!!fieldErrors.password}
+                    aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
+                  />
+                  <button
+                    type="button"
+                    className="field__toggle field__toggle--inline"
                     aria-pressed={showPassword}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((prev) => !prev)}
@@ -260,29 +229,14 @@ export function LoginForm({
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
-                <input
-                  id="login-password"
-                  ref={passwordInputRef}
-                  className="field__input"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  maxLength={1000}
-                  required
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (fieldErrors.password) {
-                      setFieldErrors((prev) => ({ ...prev, password: undefined }));
-                    }
-                  }}
-                  aria-invalid={!!fieldErrors.password}
-                  aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-                />
                 <span className="field__error" id="login-password-error">
                   {fieldErrors.password ?? ''}
                 </span>
+                {showResetHint ? (
+                  <p className="auth-reset-note" role="status">
+                    Contact your workspace administrator to issue a password reset link.
+                  </p>
+                ) : null}
               </div>
 
               <button className="dark-btn auth-submit" type="submit" disabled={isSubmitting}>
@@ -292,25 +246,41 @@ export function LoginForm({
             </form>
 
             {showDemoCredentials ? (
-              <div className="auth-demo">
-                <div className="auth-demo__row">
-                  <span className="auth-demo__label">Demo workspace account</span>
-                  <button type="button" className="pill-btn auth-demo__btn" onClick={handleUseDemo}>
-                    Use demo account
-                  </button>
-                </div>
-                <div className="auth-demo__creds">
-                  <div className="auth-demo__line">
-                    <span>Email</span>
-                    <code className="auth-demo__code">{DEMO_ADMIN_EMAIL}</code>
-                  </div>
-                  <div className="auth-demo__line">
-                    <span>Password</span>
-                    <code className="auth-demo__code">{DEMO_ADMIN_PASS}</code>
-                  </div>
-                </div>
-              </div>
+              <LoginDemoBox demoFilled={demoFilled} onUseDemo={handleUseDemo} />
             ) : null}
+
+            <div className="auth-card__foot">
+              <span>Need workspace access?</span>
+              <Link className="auth-card__link" href="/#waitlist">
+                Join the waitlist
+              </Link>
+            </div>
+
+            <div className="auth-mobile-trust" aria-hidden="true">
+              <span className="auth-mobile-trust__kicker">Included workspace modules</span>
+              <div className="auth-mobile-trust__rail">
+                <span>
+                  <i className="transit-node transit-node--deep" />
+                  Overview
+                </span>
+                <i className="auth-mobile-trust__wire" />
+                <span>
+                  <i className="transit-node transit-node--deep" />
+                  People
+                </span>
+                <i className="auth-mobile-trust__wire" />
+                <span>
+                  <i className="transit-node transit-node--deep" />
+                  Payroll
+                </span>
+              </div>
+              <div className="auth-mobile-trust__meta">
+                <span className="auth-mobile-trust__shield">
+                  <Icon name="check" className="ico" aria-hidden="true" />
+                </span>
+                <span>Encrypted, role-gated session</span>
+              </div>
+            </div>
           </article>
         </div>
       </div>

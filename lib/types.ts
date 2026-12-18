@@ -92,6 +92,7 @@ export type IconName =
   | 'pin'
   | 'download'
   | 'x'
+  | 'shield'
   | 'i-arrow-ur'
   | 'i-play'
   | 'i-pause'

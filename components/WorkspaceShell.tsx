@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import gsap from 'gsap';
+import { loadGsap } from '@/lib/gsap-loader';
 import type { AuthUser, Person, ViewType } from '@/lib/types';
 import { normalizeView } from '@/lib/template-core';
 import { $, isReducedMotion } from '@/lib/motion';
@@ -32,9 +32,10 @@ export function WorkspaceShell({
   user,
   canManageRoster: canManageRosterProp,
 }: WorkspaceShellProps) {
+  const defaultGreeting = user.name?.trim().split(/\s+/)[0] || 'Alex';
   const [currentView, setCurrentView] = useState<ViewType>('overview');
   const [people, setPeople] = useState<Person[]>(initialPeople);
-  const [greetingName, setGreetingName] = useState('Person 05');
+  const [greetingName, setGreetingName] = useState(defaultGreeting);
   const [workdayHours, setWorkdayHours] = useState(8);
   const [unreadNotifications, setUnreadNotifications] = useState(3);
 
@@ -122,50 +123,28 @@ export function WorkspaceShell({
       }
 
       const app = appRef.current;
+      commitView();
+
       if (!app || newView === currentView || isReducedMotion()) {
-        commitView();
         return;
       }
 
-      // Exit transition for outgoing view
-      const activePanel = app.querySelector(`.view[data-view-panel="${currentView}"]`);
-      const exitEls = activePanel?.querySelectorAll('[data-card], .hello, .view__head');
-
-      const tl = gsap.timeline({ paused: true });
+      // Immediate view commit with lightweight transform-only entrance (never traps cards at opacity: 0)
       let entranceFrame: number | undefined;
-      let entrance: gsap.Context | undefined;
-      let exitReverted = false;
-      const restoreExit = () => {
-        if (exitReverted) return;
-        exitReverted = true;
-        tl.revert();
-      };
+      let entrance: { revert: () => void } | undefined;
+
       stopMotionRef.current = () => {
         if (entranceFrame !== undefined) cancelAnimationFrame(entranceFrame);
         entrance?.revert();
-        restoreExit();
       };
 
-      if (exitEls && exitEls.length) {
-        tl.to(exitEls, {
-          opacity: 0,
-          y: -10,
-          duration: $(0.22),
-          ease: 'power2.in',
-          stagger: $(0.02),
-        });
-      }
-
-      tl.add(() => {
+      entranceFrame = requestAnimationFrame(() => {
         if (version !== transitionVersionRef.current) return;
-        commitView();
+        const incomingPanel = app.querySelector(`.view[data-view-panel="${newView}"]`);
+        if (!incomingPanel || isReducedMotion()) return;
 
-        entranceFrame = requestAnimationFrame(() => {
+        void loadGsap().then((gsap) => {
           if (version !== transitionVersionRef.current) return;
-          restoreExit();
-          const incomingPanel = app.querySelector(`.view[data-view-panel="${newView}"]`);
-          if (!incomingPanel || isReducedMotion()) return;
-
           entrance = gsap.context(() => {
             const incomingCards = incomingPanel.querySelectorAll('[data-card]');
             const incomingHead = incomingPanel.querySelector('.hello, .view__head');
@@ -173,30 +152,28 @@ export function WorkspaceShell({
             if (incomingHead) {
               gsap.fromTo(
                 incomingHead,
-                { opacity: 0, y: 14 },
-                { opacity: 1, y: 0, duration: $(0.5), ease: 'power3.out', clearProps: 'transform,opacity' }
+                { y: 8 },
+                { y: 0, duration: $(0.28), ease: 'power3.out', clearProps: 'transform' }
               );
             }
 
             if (incomingCards.length) {
               gsap.fromTo(
                 incomingCards,
-                { opacity: 0, y: 34, scale: 0.985 },
+                { y: 12, scale: 0.992 },
                 {
-                  opacity: 1,
                   y: 0,
                   scale: 1,
-                  duration: $(0.8),
+                  duration: $(0.34),
                   ease: 'power3.out',
-                  stagger: $(0.07),
-                  clearProps: 'transform,opacity',
+                  stagger: $(0.03),
+                  clearProps: 'transform',
                 }
               );
             }
           }, incomingPanel);
         });
       });
-      tl.play();
     },
     [currentView, stopViewTransition]
   );
@@ -265,6 +242,7 @@ export function WorkspaceShell({
           setIsTrayOpen(false);
           setUnreadNotifications(0);
         }}
+        onMarkAllRead={() => setUnreadNotifications(0)}
         unreadCount={unreadNotifications}
         people={people}
       />

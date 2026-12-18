@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { Icon } from '@/components/ui/Icon';
 
 export function LandingFooter() {
   return (
@@ -10,7 +11,7 @@ export function LandingFooter() {
           Grovia
         </Link>
         <p className="landing-footer__tagline">
-          Calm people operations, onboarding, and payroll in one Bento workspace.
+          Calm people operations, onboarding, and payroll in one unified workspace · © 2026 Grovia
         </p>
       </div>
 
@@ -27,8 +28,9 @@ export function LandingFooter() {
         <Link className="landing-footer__link" href="/login">
           Sign in
         </Link>
-        <Link className="landing-footer__link landing-footer__link--accent" href="/workspace" prefetch={false}>
-          Workspace
+        <Link className="landing-tonal-btn landing-footer__cta" href="/workspace" prefetch={false}>
+          Open workspace
+          <Icon name="arrow-ur" className="ico" aria-hidden="true" />
         </Link>
       </nav>
     </footer>
